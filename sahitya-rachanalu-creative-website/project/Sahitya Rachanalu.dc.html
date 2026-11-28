@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Special+Elite&family=Caveat:wght@400;600&family=Ramaraja&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#efe6d3;}
+a{color:#8a4b2a;text-decoration-color:#c8a882;} a:hover{color:#5e3016;}
+@keyframes drift1{0%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(34px,-46px) rotate(3deg)}100%{transform:translate(0,0) rotate(-8deg)}}
+@keyframes drift2{0%{transform:translate(0,0) rotate(6deg)}50%{transform:translate(-40px,30px) rotate(-4deg)}100%{transform:translate(0,0) rotate(6deg)}}
+@keyframes drift3{0%{transform:translate(0,0) rotate(-3deg)}50%{transform:translate(24px,40px) rotate(7deg)}100%{transform:translate(0,0) rotate(-3deg)}}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flicker{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes floatSlow{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(var(--r,0deg))}}
+@keyframes inkline{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sealPop{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rainFall{to{background-position:40px 600px}}
+</style>
+</helmet>
+<div style="font-family:'Cormorant Garamond',serif;color:#2f2a24;min-height:100vh;background:#efe6d3;">
+  <div style="display:{{ grainDisplay }};position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.45;background-image:repeating-linear-gradient(0deg,rgba(107,74,47,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(47,42,36,.03) 0 1px,transparent 1px 4px);"></div>
+  <div style="position:fixed;inset:0;pointer-events:none;z-index:200;opacity:{{ nightOp }};transition:opacity .9s;mix-blend-mode:multiply;background:radial-gradient(720px 460px at 50% 26%, rgba(200,150,70,.35), rgba(24,20,38,.82) 72%);"></div>
+
+  <header style="position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding:12px clamp(14px,4vw,36px);background:rgba(239,230,211,.93);border-bottom:1px solid #d4c3a3;backdrop-filter:blur(4px);">
+    <div style="display:flex;align-items:baseline;gap:12px;cursor:pointer;" onClick="{{ goHome }}">
+      <span style="font-family:'Ramaraja',serif;font-size:clamp(21px,5vw,26px);line-height:1;">సాహిత్య రచనలు</span>
+      <span style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;color:#7a6a52;">SAHITYA RACHANALU</span>
+    </div>
+    <nav style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:relative;">
+      <button onClick="{{ goHome }}" style="{{ navBtn }}" style-hover="color:#2f2a24;">HOME</button>
+      <button onClick="{{ toggleRooms }}" style="{{ navBtn }}" style-hover="color:#2f2a24;">ROOMS ▾</button>
+      <button onClick="{{ toggleNight }}" style="{{ nightBtn }}" style-hover="color:#2f2a24;">{{ nightLabel }}</button>
+      <button onClick="{{ toggleAccount }}" style="{{ acctBtn }}" style-hover="transform:translateY(-1px);">{{ accountLabel }}</button>
+      <sc-if value="{{ roomsOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;top:46px;right:0;z-index:80;background:#f7efdd;border:1px solid #d4c3a3;box-shadow:0 18px 40px rgba(90,66,40,.25);padding:20px 24px;display:flex;gap:8px 30px;flex-wrap:wrap;width:min(88vw,700px);max-height:70vh;overflow:auto;">
+          <sc-for list="{{ wings }}" as="wingN" hint-placeholder-count="7">
+            <div style="min-width:150px;margin-bottom:12px;">
+              <div style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;color:#a08a63;margin-bottom:7px;">{{ wingN.name }}</div>
+              <sc-for list="{{ wingN.rooms }}" as="rm" hint-placeholder-count="2">
+                <div onClick="{{ rm.go }}" style="font-size:17px;padding:3px 0;cursor:pointer;color:#5c5140;" style-hover="color:#8a4b2a;">{{ rm.title }}</div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ accountOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;top:46px;right:0;z-index:80;background:#f7efdd;border:1px solid #d4c3a3;box-shadow:0 18px 40px rgba(90,66,40,.25);padding:22px;width:min(86vw,320px);">
+          <sc-if value="{{ noProfile }}" hint-placeholder-val="{{ false }}">
+            <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;color:#7a6a52;margin-bottom:12px;">YOUR WRITING DESK</div>
+            <input onChange="{{ onSignName }}" placeholder="your pen name…" style="width:100%;box-sizing:border-box;font-family:'Caveat',cursive;font-size:21px;padding:8px 12px;border:1px solid #c9b48c;background:#fdf9ee;color:#2f2a24;outline:none;" />
+            <button onClick="{{ signIn }}" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;padding:11px;background:#fdfdfb;border:1px solid #c9b48c;border-radius:999px;cursor:pointer;font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;color:#2f2a24;" style-hover="box-shadow:0 4px 12px rgba(90,66,40,.2);"><span style="width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid #d4c3a3;display:inline-flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:14px;color:#4285f4;">G</span>CONTINUE WITH GOOGLE</button>
+            <p style="margin:12px 0 0;font-style:italic;font-size:14px;color:#7a6a52;line-height:1.5;">demo sign-in — your work is kept safely in this browser. real Google sync arrives with the backend.</p>
+          </sc-if>
+          <sc-if value="{{ hasProfile }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:40px;height:40px;border-radius:50%;background:#8a4b2a;color:#f8f0de;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:17px;">{{ profileInitial }}</div>
+              <div>
+                <div style="font-family:'Caveat',cursive;font-size:24px;line-height:1;">{{ profileName }}</div>
+                <div style="font-family:'Special Elite',monospace;font-size:10px;letter-spacing:1px;color:#a08a63;">RESIDENT WRITER</div>
+              </div>
+            </div>
+            <div style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;color:#7a6a52;margin:18px 0 8px;">MY SHELF</div>
+            <sc-if value="{{ shelfEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-style:italic;font-size:15px;color:#a08a63;">nothing saved yet — look for “save to my shelf” in the rooms.</div></sc-if>
+            <sc-for list="{{ shelfItems }}" as="sv" hint-placeholder-count="1">
+              <div style="border-bottom:1px dashed #d4c3a3;padding:8px 0;">
+                <div style="display:flex;justify-content:space-between;gap:8px;font-family:'Special Elite',monospace;font-size:10px;letter-spacing:1px;color:#a08a63;"><span>{{ sv.room }}</span><span>{{ sv.date }}</span></div>
+                <div style="font-size:15.5px;color:#5c5140;font-style:italic;margin-top:2px;">{{ sv.snippet }}</div>
+                <div onClick="{{ sv.remove }}" style="font-family:'Special Elite',monospace;font-size:10px;color:#9c3d2e;cursor:pointer;margin-top:3px;">discard</div>
+              </div>
+            </sc-for>
+            <button onClick="{{ signOut }}" style="width:100%;margin-top:16px;padding:9px;background:none;border:1px solid #a08a63;color:#5c5140;font-family:'Special Elite',monospace;font-size:11px;letter-spacing:1px;cursor:pointer;" style-hover="background:#e9dec6;">LEAVE THE DESK</button>
+          </sc-if>
+        </div>
+      </sc-if>
+    </nav>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="Home">
+    <section style="position:relative;overflow:hidden;min-height:84vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(56px,10vh,90px) 20px;background:radial-gradient(1100px 620px at 50% -10%, #f8f0de 0%, #efe6d3 55%, #e3d4b8 100%);">
+      <div style="position:absolute;top:13%;left:7%;animation:drift1 12s ease-in-out infinite;cursor:pointer;display:{{ sideEnv }};" onClick="{{ goLetters }}">
+        <div style="position:relative;width:132px;height:88px;background:#f8f0de;border:1px solid #c9b48c;box-shadow:0 10px 24px rgba(90,66,40,.18);" style-before="content:'';position:absolute;top:0;left:0;border-left:66px solid transparent;border-right:66px solid transparent;border-top:46px solid #ecdec1;">
+          <div style="position:absolute;left:50%;top:37px;width:15px;height:15px;margin-left:-8px;border-radius:50%;background:#9c3d2e;box-shadow:0 1px 2px rgba(0,0,0,.25);"></div>
+          <div style="position:absolute;right:12px;bottom:22px;width:52px;height:3px;background:#d9c9a6;"></div>
+          <div style="position:absolute;right:12px;bottom:14px;width:38px;height:3px;background:#d9c9a6;"></div>
+        </div>
+        <div style="margin-top:8px;text-align:center;font-family:'Caveat',cursive;font-size:19px;color:#8a4b2a;">open-when letters</div>
+      </div>
+      <div style="position:absolute;top:22%;right:9%;animation:drift2 14s ease-in-out infinite;cursor:pointer;" onClick="{{ goBooth }}">
+        <div style="position:relative;width:106px;height:70px;background:#f6ecd6;border:1px solid #c9b48c;box-shadow:0 10px 22px rgba(90,66,40,.16);" style-before="content:'';position:absolute;top:0;left:0;border-left:53px solid transparent;border-right:53px solid transparent;border-top:37px solid #eadbbd;">
+          <div style="position:absolute;left:50%;top:29px;width:13px;height:13px;margin-left:-7px;border-radius:50%;background:#7d5a9c;"></div>
+        </div>
+        <div style="margin-top:8px;text-align:center;font-family:'Caveat',cursive;font-size:19px;color:#8a4b2a;">the photo booth</div>
+      </div>
+      <div style="position:absolute;bottom:16%;left:14%;animation:drift3 16s ease-in-out infinite;cursor:pointer;display:{{ sideEnv }};" onClick="{{ goJournal }}">
+        <div style="position:relative;width:92px;height:62px;background:#f8f0de;border:1px solid #c9b48c;box-shadow:0 8px 18px rgba(90,66,40,.15);" style-before="content:'';position:absolute;top:0;left:0;border-left:46px solid transparent;border-right:46px solid transparent;border-top:32px solid #ecdec1;">
+          <div style="position:absolute;left:50%;top:25px;width:11px;height:11px;margin-left:-6px;border-radius:50%;background:#9c3d2e;"></div>
+        </div>
+        <div style="margin-top:8px;text-align:center;font-family:'Caveat',cursive;font-size:19px;color:#8a4b2a;">journal pages</div>
+      </div>
+      <div style="position:absolute;bottom:22%;right:16%;animation:drift1 18s ease-in-out infinite;cursor:pointer;" onClick="{{ goAudio }}">
+        <div style="position:relative;width:118px;height:78px;background:#f5ebd4;border:1px solid #c9b48c;box-shadow:0 10px 22px rgba(90,66,40,.16);transform:rotate(5deg);" style-before="content:'';position:absolute;top:0;left:0;border-left:59px solid transparent;border-right:59px solid transparent;border-top:41px solid #e9dabb;">
+          <div style="position:absolute;left:50%;top:33px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#3f6b52;"></div>
+          <div style="position:absolute;right:10px;bottom:18px;width:46px;height:3px;background:#d9c9a6;"></div>
+        </div>
+        <div style="margin-top:8px;text-align:center;font-family:'Caveat',cursive;font-size:19px;color:#8a4b2a;">the listening room</div>
+      </div>
+      <div style="position:absolute;top:52%;left:3%;animation:drift2 20s ease-in-out infinite;cursor:pointer;display:{{ sideEnv }};" onClick="{{ goScrapbook }}">
+        <div style="position:relative;width:76px;height:52px;background:#f6ecd6;border:1px solid #c9b48c;box-shadow:0 8px 16px rgba(90,66,40,.14);" style-before="content:'';position:absolute;top:0;left:0;border-left:38px solid transparent;border-right:38px solid transparent;border-top:27px solid #eadbbd;">
+          <div style="position:absolute;left:50%;top:21px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#9c3d2e;"></div>
+        </div>
+        <div style="margin-top:8px;text-align:center;font-family:'Caveat',cursive;font-size:19px;color:#8a4b2a;">the scrapbook</div>
+      </div>
+      <div style="position:relative;max-width:840px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+        <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:3px;color:#7a6a52;">AN ONLINE HOUSE FOR LETTERS, LYRICS &amp; LATE-NIGHT INK</div>
+        <h1 style="margin:0;font-family:'Ramaraja',serif;font-weight:400;font-size:clamp(56px,9vw,104px);line-height:1.05;">సాహిత్య రచనలు</h1>
+        <p style="margin:0;font-size:24px;font-style:italic;color:#5c5140;max-width:560px;">Where every unsent letter finally finds a table to rest on.</p>
+        <div style="font-family:'Caveat',cursive;font-size:24px;color:#8a4b2a;transform:rotate(-2deg);">come in — the ink is still wet ~</div>
+        <div style="display:flex;gap:16px;align-items:center;margin-top:10px;">
+          <button onClick="{{ goType }}" style="font-family:'Special Elite',monospace;font-size:14px;letter-spacing:1px;color:#f8f0de;background:{{ accent }};border:none;border-radius:999px;padding:14px 28px;cursor:pointer;box-shadow:0 6px 16px rgba(90,40,20,.3);" style-hover="transform:translateY(-2px);box-shadow:0 10px 22px rgba(90,40,20,.35);">ENTER THE STUDY</button>
+          <button onClick="{{ goAudio }}" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;color:#5c5140;background:none;border:none;border-bottom:1px solid #b89a6e;padding:6px 2px;cursor:pointer;" style-hover="color:#2f2a24;">hear the songs →</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="border-top:1px solid #d4c3a3;border-bottom:1px solid #d4c3a3;background:#e9dec6;padding:34px 24px;text-align:center;">
+      <div style="font-family:'Ramaraja',serif;font-size:30px;">అక్షరమే ఆత్మకు అద్దం</div>
+      <div style="font-style:italic;font-size:17px;color:#7a6a52;margin-top:4px;">"the written letter is a mirror to the soul"</div>
+    </section>
+
+    <section style="max-width:1180px;margin:0 auto;padding:72px 32px 90px;">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:36px;">
+        <h2 style="margin:0;font-weight:600;font-size:clamp(29px,6vw,38px);">The rooms of this house</h2>
+        <div style="font-family:'Caveat',cursive;font-size:22px;color:#8a4b2a;">every door is open, wander freely</div>
+      </div>
+      <sc-for list="{{ wings }}" as="wing" hint-placeholder-count="7">
+      <div style="margin-bottom:46px;">
+        <div style="display:flex;align-items:baseline;gap:14px;margin:0 0 16px;">
+          <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:3px;color:#a08a63;">{{ wing.name }}</div>
+          <div style="font-family:'Ramaraja',serif;font-size:17px;color:#8a4b2a;">{{ wing.telugu }}</div>
+          <div style="flex:1;border-bottom:1px dashed #c9b48c;"></div>
+        </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;">
+        <sc-for list="{{ wing.rooms }}" as="room" hint-placeholder-count="2">
+          <div onClick="{{ room.go }}" style="{{ room.style }}" style-hover="transform:translateY(-4px);box-shadow:0 14px 28px rgba(90,66,40,.16);">
+            <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;color:#a08a63;">{{ room.num }}</div>
+            <div style="font-size:26px;font-weight:600;margin:8px 0 2px;">{{ room.title }}</div>
+            <div style="font-family:'Ramaraja',serif;font-size:17px;color:#8a4b2a;">{{ room.telugu }}</div>
+            <p style="margin:10px 0 14px;font-size:16.5px;line-height:1.5;color:#5c5140;">{{ room.desc }}</p>
+            <div style="font-family:'Caveat',cursive;font-size:21px;color:#8a4b2a;">{{ room.cta }}</div>
+          </div>
+        </sc-for>
+      </div>
+      </div>
+      </sc-for>
+      <div onClick="{{ goSecret }}" style="margin-top:14px;text-align:center;padding:36px 24px;border:1px dashed #c9b48c;cursor:pointer;background:rgba(233,222,198,.5);" style-hover="background:#e9dec6;">
+        <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:3px;color:#a08a63;">THE HIDDEN STAIRCASE</div>
+        <div style="font-family:'Caveat',cursive;font-size:25px;color:#8a4b2a;margin-top:6px;">there's a draught coming from behind the bookshelf…</div>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid #d4c3a3;padding:26px 36px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;color:#7a6a52;">
+      <span>SAHITYA RACHANALU · EST. 2026</span>
+      <span>written by hand, kept forever</span>
+    </footer>
+  </div>
+  </sc-if>
+
+  <!-- ================= TYPEWRITER ================= -->
+  <sc-if value="{{ isType }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Communal Typewriter" style="min-height:100vh;background:#e9dec6;padding:64px 24px 100px;">
+    <div style="max-width:760px;margin:0 auto;text-align:center;">
+      <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 01</div>
+      <h2 style="margin:10px 0 6px;font-family:'Special Elite',monospace;font-weight:400;font-size:clamp(24px,6vw,34px);">THE COMMUNAL TYPEWRITER</h2>
+      <p style="margin:0 0 8px;font-style:italic;font-size:19px;color:#5c5140;">Sit down and type — English or తెలుగు. Your letter appears on the page.</p>
+      <div style="font-family:'Ramaraja',serif;font-size:18px;color:#8a4b2a;">ఒక్క వాక్యం చాలు</div>
+    </div>
+    <div style="max-width:820px;margin:44px auto 0;" onClick="{{ focusPaper }}">
+      <div style="display:flex;justify-content:space-between;max-width:620px;margin:0 auto 8px;font-family:'Caveat',cursive;font-size:20px;color:#7a6a52;"><span>your letter</span><span>ink ribbon: ●</span></div>
+      <div style="position:relative;max-width:620px;margin:0 auto;">
+        <div style="background:#fdf9ee;border:1px solid #ddd0b2;box-shadow:0 14px 30px rgba(90,66,40,.15);padding:32px clamp(18px,5vw,36px) 52px;min-height:180px;">
+          <div style="font-family:'Special Elite',monospace;font-size:18px;line-height:1.85;color:#2f2a24;white-space:pre-wrap;word-break:break-word;">{{ userText }}<span style="display:inline-block;width:10px;height:20px;background:#2f2a24;margin-left:1px;vertical-align:-4px;animation:caretBlink 1s step-end infinite;"></span></div>
+          <sc-if value="{{ showTypeHint }}" hint-placeholder-val="{{ true }}">
+            <div style="font-family:'Caveat',cursive;font-size:23px;color:#b3a483;margin-top:6px;">click here and start typing… తెలుగు లేదా english</div>
+          </sc-if>
+        </div>
+        <textarea onChange="{{ onType }}" ref="{{ taRef }}" spellCheck="false" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;resize:none;border:none;background:none;"></textarea>
+      </div>
+      <div style="position:relative;z-index:2;max-width:780px;margin:-26px auto 0;">
+        <div style="height:46px;background:linear-gradient(#4a4238,#2e2822);border-radius:23px;position:relative;box-shadow:0 8px 18px rgba(40,30,20,.35);">
+          <div style="position:absolute;left:-14px;top:7px;width:32px;height:32px;border-radius:50%;background:#241e18;box-shadow:inset 0 2px 4px rgba(255,255,255,.08);"></div>
+          <div style="position:absolute;right:-14px;top:7px;width:32px;height:32px;border-radius:50%;background:#241e18;box-shadow:inset 0 2px 4px rgba(255,255,255,.08);"></div>
+          <div style="position:absolute;left:50%;top:-8px;width:26px;height:16px;margin-left:-13px;background:#241e18;border-radius:4px 4px 0 0;"></div>
+        </div>
+        <div style="margin:10px clamp(8px,3vw,26px) 0;background:linear-gradient(#3a332b,#26211b);border-radius:16px 16px 30px 30px;padding:18px 22px 24px;box-shadow:0 20px 44px rgba(40,30,20,.4);">
+          <div style="text-align:center;font-family:'Special Elite',monospace;font-size:11px;letter-spacing:6px;color:#c9b48c;margin-bottom:14px;">SAHITYA No.7</div>
+          <sc-for list="{{ keyRows }}" as="krow" hint-placeholder-count="4">
+            <div style="display:flex;justify-content:center;gap:9px;margin-bottom:9px;flex-wrap:wrap;">
+              <sc-for list="{{ krow.keys }}" as="k" hint-placeholder-count="9">
+                <button onClick="{{ k.click }}" style="{{ k.style }}">{{ k.ch }}</button>
+              </sc-for>
+            </div>
+          </sc-for>
+          <div style="display:flex;justify-content:center;margin-top:4px;">
+            <button onClick="{{ pressSpace }}" style="{{ spaceStyle }}"></button>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:22px;font-style:italic;font-size:16px;color:#7a6a52;">the keys really type — or use your own keyboard, తెలుగులో కూడా.</p>
+      <div style="text-align:center;margin-top:4px;">
+        <button onClick="{{ saveTypewriter }}" style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;padding:9px 20px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">SAVE TO MY SHELF</button>
+        <div style="font-family:'Caveat',cursive;font-size:20px;color:#3f6b52;min-height:26px;margin-top:6px;">{{ savedMsg }}</div>
+      </div>
+      <div style="text-align:center;margin:64px 0 18px;">
+        <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:3px;color:#7a6a52;">MEANWHILE, ON THE SHARED PAGE</div>
+        <div style="font-family:'Ramaraja',serif;font-size:18px;color:#8a4b2a;margin-top:4px;">మన పేజీ</div>
+      </div>
+      <div style="background:#faf4e2;border:1px solid #d4c3a3;box-shadow:0 18px 40px rgba(90,66,40,.18);padding:40px clamp(20px,6vw,48px) 32px clamp(38px,9vw,64px);position:relative;">
+        <div style="position:absolute;top:0;bottom:0;left:44px;width:1px;background:rgba(156,61,46,.35);"></div>
+        <sc-for list="{{ doneLines }}" as="line" hint-placeholder-count="4">
+          <div style="margin-bottom:22px;">
+            <div style="font-family:'Special Elite',monospace;font-size:17px;line-height:1.55;color:#3a332b;">{{ line.t }}</div>
+            <div style="font-family:'Caveat',cursive;font-size:19px;color:#8a4b2a;text-align:right;margin-top:2px;">{{ line.by }}</div>
+          </div>
+        </sc-for>
+        <div style="font-family:'Special Elite',monospace;font-size:17px;line-height:1.55;color:#2f2a24;min-height:27px;">{{ typed }}<span style="display:inline-block;width:10px;height:19px;background:#2f2a24;margin-left:2px;vertical-align:-3px;animation:caretBlink 1s step-end infinite;"></span></div>
+      </div>
+      <div style="height:34px;max-width:780px;margin:-4px auto 0;background:linear-gradient(#4a4238,#332c24);border-radius:8px;position:relative;box-shadow:0 10px 20px rgba(40,30,20,.35);">
+        <div style="position:absolute;left:-14px;top:5px;width:24px;height:24px;border-radius:50%;background:#26201a;"></div>
+        <div style="position:absolute;right:-14px;top:5px;width:24px;height:24px;border-radius:50%;background:#26201a;"></div>
+      </div>
+      <div style="text-align:center;margin-top:26px;font-style:italic;font-size:17px;color:#7a6a52;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3f6b52;margin-right:8px;animation:flicker 1.6s ease-in-out infinite;"></span>{{ currentBy }} is at the keys…</div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= PHOTO BOOTH ================= -->
+  <sc-if value="{{ isBooth }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Photo Booth" style="min-height:100vh;background:repeating-linear-gradient(90deg,#463042 0 42px,#523a4e 42px 84px);padding:64px 24px 100px;">
+    <div style="max-width:1040px;margin:0 auto;">
+      <div style="text-align:center;color:#f2e7d8;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#c9a8b8;">ROOM 02</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Photo Booth</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#e0b98a;">జ్ఞాపకాల పెట్టె</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#d8c4cf;">Four frames, one afternoon. Drop your photographs into the booth.</p>
+      </div>
+      <div style="display:flex;gap:56px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:52px;">
+        <div style="background:#fdf9ef;padding:14px 14px 18px;box-shadow:0 20px 44px rgba(20,10,18,.45);display:flex;flex-direction:column;gap:10px;transform:rotate(-1.5deg);">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="strip-1" placeholder="frame one" shape="rect" style="width:216px;height:150px;" hint-size="216px,150px"></x-import>
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="strip-2" placeholder="frame two" shape="rect" style="width:216px;height:150px;" hint-size="216px,150px"></x-import>
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="strip-3" placeholder="frame three" shape="rect" style="width:216px;height:150px;" hint-size="216px,150px"></x-import>
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="strip-4" placeholder="frame four" shape="rect" style="width:216px;height:150px;" hint-size="216px,150px"></x-import>
+          <div style="display:flex;justify-content:space-between;font-family:'Special Elite',monospace;font-size:11px;letter-spacing:1px;color:#7a6a52;padding:2px 2px 0;"><span>SAHITYA BOOTH</span><span>19·07·26</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:36px;">
+          <div style="--r:2.5deg;background:#fdf9ef;padding:12px 12px 46px;box-shadow:0 16px 36px rgba(20,10,18,.4);animation:floatSlow 7s ease-in-out infinite;position:relative;">
+            <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="pol-1" placeholder="a monsoon window" shape="rect" style="width:240px;height:210px;" hint-size="240px,210px"></x-import>
+            <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:'Caveat',cursive;font-size:23px;color:#5c5140;">the monsoon window</div>
+          </div>
+          <div style="--r:-2deg;background:#fdf9ef;padding:12px 12px 46px;box-shadow:0 16px 36px rgba(20,10,18,.4);animation:floatSlow 8s ease-in-out infinite;position:relative;">
+            <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="pol-2" placeholder="amma's garden" shape="rect" style="width:240px;height:210px;" hint-size="240px,210px"></x-import>
+            <div style="position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:'Caveat',cursive;font-size:23px;color:#5c5140;">amma's garden</div>
+          </div>
+        </div>
+        <div style="max-width:250px;color:#e8dae2;font-size:17px;line-height:1.6;font-style:italic;padding-top:14px;">
+          <p style="margin:0 0 14px;">Every photograph you drop here stays in the booth — pinned, dated, and kept safe like the back page of a diary.</p>
+          <p style="margin:0;font-family:'Caveat',cursive;font-size:22px;color:#e0b98a;">drag any picture onto a frame →</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= JOURNALS ================= -->
+  <sc-if value="{{ isJournal }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Journal Templates" style="min-height:100vh;padding:64px 24px 100px;">
+    <div style="max-width:1100px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 03</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">Vintage Journal Templates</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">పాత డైరీ పుటలు</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Choose a page, and begin anywhere but the beginning.</p>
+      </div>
+      <div style="display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:52px;align-items:stretch;">
+        <div style="width:300px;display:flex;flex-direction:column;">
+          <div style="flex:1;background:#fdf3ec;border:1px solid #e3c9bb;padding:26px 24px;box-shadow:0 12px 28px rgba(90,66,40,.14);transform:rotate(-1deg);background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(160,120,100,.25) 27px 28px);">
+            <div style="font-family:'Caveat',cursive;font-size:28px;color:#a5624c;">Pressed Flower Diary</div>
+            <div style="margin:14px 0;height:110px;border:1px dashed #cfa08c;background:repeating-linear-gradient(45deg,#f7e6dd 0 8px,#fdf3ec 8px 16px);display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:11px;color:#a5624c;">pressed flower scan</div>
+            <div style="font-family:'Caveat',cursive;font-size:20px;color:#7d6a60;line-height:1.7;">today the gulmohar dropped its first petal on my page, so I kept it…</div>
+          </div>
+          <button style="margin-top:16px;font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;padding:11px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">USE THIS TEMPLATE</button>
+        </div>
+        <div style="width:300px;display:flex;flex-direction:column;">
+          <div style="flex:1;background:#221e2e;padding:26px 24px;box-shadow:0 12px 28px rgba(40,30,60,.3);transform:rotate(1deg);background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(200,180,230,.12) 27px 28px);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-family:'Caveat',cursive;font-size:28px;color:#c9a15a;">Midnight Marginalia</div>
+              <div style="width:22px;height:22px;border-radius:50%;background:#e8e2d5;box-shadow:0 0 18px rgba(232,226,213,.7);"></div>
+            </div>
+            <div style="margin-top:16px;font-style:italic;font-size:17px;color:#b9b1cf;line-height:1.75;">for the poems that only arrive after everyone has gone to sleep — wide margins, faint lines, and a moon that never sets.</div>
+            <div style="margin-top:18px;font-family:'Ramaraja',serif;font-size:17px;color:#c9a15a;">రాత్రి రాతలు</div>
+          </div>
+          <button style="margin-top:16px;font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;padding:11px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">USE THIS TEMPLATE</button>
+        </div>
+        <div style="width:300px;display:flex;flex-direction:column;">
+          <div style="flex:1;background:#f3e8cf;border:1px solid #d0bb8f;padding:26px 24px;box-shadow:0 12px 28px rgba(90,66,40,.14);transform:rotate(-0.5deg);">
+            <div style="font-family:'Caveat',cursive;font-size:28px;color:#6b4a2f;">Wanderer's Log</div>
+            <div style="margin:14px 0;height:96px;border:1px dashed #b09a6b;background:repeating-linear-gradient(45deg,#ecdfc0 0 8px,#f3e8cf 8px 16px);display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:11px;color:#8a744c;">route map / ticket scan</div>
+            <div style="border:1px dashed #b09a6b;padding:8px 12px;display:flex;justify-content:space-between;font-family:'Special Elite',monospace;font-size:11px;color:#6b4a2f;"><span>KAZIPET → KACHEGUDA</span><span>№ 047</span></div>
+            <div style="margin-top:14px;font-family:'Caveat',cursive;font-size:20px;color:#7d6a4c;">window seat, as always.</div>
+          </div>
+          <button style="margin-top:16px;font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;padding:11px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">USE THIS TEMPLATE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= LISTENING ROOM ================= -->
+  <sc-if value="{{ isAudio }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Listening Room" style="min-height:100vh;background:radial-gradient(900px 500px at 50% 0%, #2a2540 0%, #1d1a2b 60%);padding:64px 24px 100px;color:#e8e2d5;">
+    <div style="max-width:1120px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#8f86ad;">ROOM 04</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);color:#f0ead9;">The Listening Room</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#c9a15a;">పాటలు · సాహిత్యం</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#b9b1cf;">Three ways your songs might live here — tell me which one feels like home.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px;margin-top:52px;">
+
+        <div style="background:#252138;border:1px solid #3b3560;border-radius:6px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+          <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;color:#c9a15a;">CONCEPT A · THE GRAMOPHONE</div>
+          <div style="width:190px;height:190px;border-radius:50%;background:repeating-radial-gradient(circle,#14121e 0 3px,#1e1b2d 3px 6px);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #2e2947,0 14px 30px rgba(0,0,0,.5);animation:spin 4s linear infinite;animation-play-state:{{ vinylState }};">
+            <div style="width:64px;height:64px;border-radius:50%;background:#c9a15a;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Special Elite',monospace;font-size:9px;color:#1d1a2b;line-height:1.3;">SAHITYA<br/>SIDE A</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:21px;font-weight:600;">Song One</div>
+            <div style="font-style:italic;font-size:15px;color:#8f86ad;">your recording goes here</div>
+          </div>
+          <button onClick="{{ toggleVinyl }}" style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:10px 26px;background:none;border:1px solid #c9a15a;color:#c9a15a;border-radius:999px;cursor:pointer;" style-hover="background:#c9a15a;color:#1d1a2b;">{{ vinylLabel }}</button>
+        </div>
+
+        <div style="background:#252138;border:1px solid #3b3560;border-radius:6px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+          <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;color:#c9a15a;">CONCEPT B · THE CASSETTE</div>
+          <div style="width:230px;height:146px;background:linear-gradient(#332d4e,#2a2542);border:1px solid #47406e;border-radius:10px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px rgba(0,0,0,.5);margin-top:22px;">
+            <div style="font-family:'Caveat',cursive;font-size:19px;color:#e8e2d5;border-bottom:1px solid #47406e;padding-bottom:4px;">mixtape · vol 1</div>
+            <div style="display:flex;justify-content:space-around;align-items:center;background:#1a1728;border-radius:6px;padding:10px;">
+              <div style="width:44px;height:44px;border-radius:50%;border:4px dashed #8f86ad;animation:spin 2.4s linear infinite;animation-play-state:{{ cassetteState }};"></div>
+              <div style="width:60px;height:6px;background:#3b3560;border-radius:3px;"></div>
+              <div style="width:44px;height:44px;border-radius:50%;border:4px dashed #8f86ad;animation:spin 2.4s linear infinite;animation-play-state:{{ cassetteState }};"></div>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:21px;font-weight:600;">Side A · 4 songs</div>
+            <div style="font-style:italic;font-size:15px;color:#8f86ad;">flip the tape for the b-sides</div>
+          </div>
+          <button onClick="{{ toggleCassette }}" style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:10px 26px;background:none;border:1px solid #c9a15a;color:#c9a15a;border-radius:999px;cursor:pointer;" style-hover="background:#c9a15a;color:#1d1a2b;">{{ cassetteLabel }}</button>
+        </div>
+
+        <div style="background:#252138;border:1px solid #3b3560;border-radius:6px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+          <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;color:#c9a15a;">CONCEPT C · INKED LYRICS</div>
+          <div style="width:100%;max-width:250px;background:#f8f0de;color:#2f2a24;padding:22px 22px 26px;box-shadow:0 14px 30px rgba(0,0,0,.5);transform:rotate(-1deg);">
+            <div style="font-family:'Caveat',cursive;font-size:22px;color:#8a4b2a;margin-bottom:10px;">verse one</div>
+            <sc-for list="{{ lyricLines }}" as="ly" hint-placeholder-count="4">
+              <div style="{{ ly.style }}">{{ ly.t }}</div>
+            </sc-for>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:21px;font-weight:600;">Lines that write themselves</div>
+            <div style="font-style:italic;font-size:15px;color:#8f86ad;">each lyric inks in as it is sung</div>
+          </div>
+          <button onClick="{{ toggleInk }}" style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:10px 26px;background:none;border:1px solid #c9a15a;color:#c9a15a;border-radius:999px;cursor:pointer;" style-hover="background:#c9a15a;color:#1d1a2b;">{{ inkLabel }}</button>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:44px;font-style:italic;font-size:17px;color:#8f86ad;">The players are ready — send me your audio files and lyrics, and I'll wire them in.</p>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= OPEN-WHEN LETTERS ================= -->
+  <sc-if value="{{ isLetters }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Open-When Letters" style="min-height:100vh;background:linear-gradient(#f6ede4,#efe6d3);padding:64px 24px 100px;">
+    <div style="max-width:980px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 05</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">Open-When Letters</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">తెరవని ఉత్తరాలు</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Sealed for the right day. Break a seal only when its moment arrives.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:38px 26px;margin-top:52px;justify-items:center;">
+        <sc-for list="{{ letterCards }}" as="lc" hint-placeholder-count="6">
+          <div onClick="{{ lc.open }}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div style="position:relative;width:196px;height:128px;background:#f8f0de;border:1px solid #c9b48c;box-shadow:0 10px 22px rgba(90,66,40,.16);transition:transform .2s;" style-before="content:'';position:absolute;top:0;left:0;border-left:98px solid transparent;border-right:98px solid transparent;border-top:68px solid #ecdec1;" style-hover="transform:translateY(-4px) rotate(-1deg);">
+              <div style="{{ lc.sealStyle }}"></div>
+            </div>
+            <div style="font-family:'Caveat',cursive;font-size:23px;color:#5c5140;text-align:center;">{{ lc.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasOpenLetter }}" hint-placeholder-val="{{ false }}">
+        <div style="max-width:640px;margin:56px auto 0;background:#fbf5e2;border:1px solid #d4c3a3;padding:clamp(26px,6vw,44px) clamp(22px,7vw,48px);box-shadow:0 18px 40px rgba(90,66,40,.2);transform:rotate(-0.5deg);">
+          <div style="font-family:'Caveat',cursive;font-size:24px;color:#8a4b2a;">{{ openLetterLabel }} —</div>
+          <p style="font-style:italic;font-size:20px;line-height:1.9;margin:14px 0 18px;color:#3a332b;">{{ openLetterBody }}</p>
+          <div style="text-align:right;font-family:'Caveat',cursive;font-size:22px;color:#8a4b2a;">{{ openLetterPs }}</div>
+          <div style="text-align:center;margin-top:26px;"><button onClick="{{ closeLetter }}" style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;padding:10px 22px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">FOLD IT BACK</button></div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= SCRAPBOOK ================= -->
+  <sc-if value="{{ isScrap }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Scrapbook" style="min-height:100vh;background-color:#d8c39a;background-image:radial-gradient(rgba(120,90,50,.14) 1px,transparent 1px);background-size:22px 22px;padding:64px 24px 100px;">
+    <div style="max-width:1080px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6146;">ROOM 06</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);color:#3a2f1e;">The Scrapbook</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">కత్తిరింపుల పుస్తకం</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5f4f36;">Tape it, tear it, keep it. The board holds whatever you pin.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:44px;justify-content:center;align-items:flex-start;margin-top:52px;">
+        <div style="position:relative;background:#fdf9ef;padding:12px 12px 8px;box-shadow:0 14px 30px rgba(70,50,30,.3);transform:rotate(-2deg);">
+          <div style="position:absolute;top:-13px;left:34px;width:92px;height:26px;background:repeating-linear-gradient(45deg,rgba(216,126,138,.8) 0 8px,rgba(240,180,190,.8) 8px 16px);transform:rotate(-4deg);box-shadow:0 1px 3px rgba(0,0,0,.15);"></div>
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="scrap-1" placeholder="ఊరి పండుగ · the fair" shape="rect" style="width:264px;height:200px;" hint-size="264px,200px"></x-import>
+          <div style="text-align:center;font-family:'Caveat',cursive;font-size:22px;color:#5c5140;padding:6px 0 4px;">ఊరి పండుగ · the fair</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:30px;max-width:230px;">
+          <div style="border:1.5px dashed #8a744c;background:#f3e8cf;padding:16px 20px;transform:rotate(2deg);box-shadow:0 10px 22px rgba(70,50,30,.25);font-family:'Special Elite',monospace;color:#6b4a2f;">
+            <div style="font-size:13px;letter-spacing:2px;">CINEMA SANDHYA</div>
+            <div style="font-size:11px;margin-top:6px;display:flex;justify-content:space-between;"><span>ADMIT ONE</span><span>№ 047</span></div>
+            <div style="font-size:11px;margin-top:2px;">ROW K · SEAT 12</div>
+          </div>
+          <div style="background:#fff9d6;padding:18px 22px;transform:rotate(-1.5deg);box-shadow:0 10px 22px rgba(70,50,30,.25);font-family:'Caveat',cursive;font-size:22px;line-height:1.5;color:#5c5140;">buy stamps!<br/>write back to Vani<br/>finish chapter three ~</div>
+        </div>
+        <div style="position:relative;background:#fdf9ef;padding:12px 12px 44px;box-shadow:0 14px 30px rgba(70,50,30,.3);transform:rotate(1.5deg);">
+          <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="scrap-2" placeholder="చాయ్ time" shape="rect" style="width:224px;height:190px;" hint-size="224px,190px"></x-import>
+          <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:'Caveat',cursive;font-size:22px;color:#5c5140;">చాయ్ time</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:26px;align-items:center;">
+          <div style="background:#f8f0de;padding:18px 26px;transform:rotate(1deg);box-shadow:0 10px 22px rgba(70,50,30,.25);max-width:240px;font-style:italic;font-size:18px;line-height:1.8;color:#3a332b;">"we folded the afternoon like a bus ticket, and kept it in a book."</div>
+          <div style="display:flex;gap:16px;">
+            <div style="width:72px;height:72px;border-radius:50%;background:#9c3d2e;color:#f8f0de;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:12px;transform:rotate(-8deg);box-shadow:0 6px 14px rgba(70,50,30,.3);">ink</div>
+            <div style="width:72px;height:72px;border-radius:50%;background:#3f6b52;color:#f8f0de;display:flex;align-items:center;justify-content:center;font-family:'Ramaraja',serif;font-size:15px;transform:rotate(6deg);box-shadow:0 6px 14px rgba(70,50,30,.3);">చాయ్</div>
+            <div style="width:72px;height:72px;border-radius:50%;background:#7d5a9c;color:#f8f0de;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:12px;transform:rotate(-4deg);box-shadow:0 6px 14px rgba(70,50,30,.3);">post</div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:56px;font-family:'Caveat',cursive;font-size:24px;color:#6b4a2f;">drop your own pictures onto the frames — the board keeps them.</p>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= SCRIBBLE PORTRAITS ================= -->
+  <sc-if value="{{ isScribble }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Scribble Portraits" style="min-height:100vh;padding:64px 24px 100px;background:#efe6d3;">
+    <div style="max-width:980px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 07</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">Scribble Portraits</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">గీతల బొమ్మలు</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Mix and match the parts until the doodle looks like you.</p>
+      </div>
+      <div style="display:flex;gap:56px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:52px;">
+        <div style="background:#fbf5e2;border:1px solid #d4c3a3;box-shadow:0 18px 40px rgba(90,66,40,.18);padding:30px 34px 20px;transform:rotate(-1deg);">
+          <div style="position:relative;width:240px;height:280px;">
+            <div style="{{ hairExtra }}"></div>
+            <div style="{{ hairMain }}"></div>
+            <div style="{{ faceStyle }}"></div>
+            <div style="{{ eyeL }}"></div>
+            <div style="{{ eyeR }}"></div>
+            <div style="{{ mouthStyle }}"></div>
+            <div style="{{ extraA }}"></div>
+            <div style="{{ extraB }}"></div>
+          </div>
+          <div style="text-align:center;font-family:'Caveat',cursive;font-size:24px;color:#8a4b2a;margin-top:4px;">that's me, probably</div>
+        </div>
+        <div style="width:330px;">
+          <sc-for list="{{ scribbleRows }}" as="row" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px dashed #c9b48c;padding:12px 2px;">
+              <span style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;color:#7a6a52;">{{ row.label }}</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <button onClick="{{ row.prev }}" style="width:34px;height:34px;border-radius:50%;border:1px solid #a08a63;background:none;cursor:pointer;font-size:18px;color:#5c5140;line-height:1;" style-hover="background:#e9dec6;">‹</button>
+                <span style="font-family:'Caveat',cursive;font-size:22px;min-width:74px;text-align:center;color:#2f2a24;">{{ row.value }}</span>
+                <button onClick="{{ row.next }}" style="width:34px;height:34px;border-radius:50%;border:1px solid #a08a63;background:none;cursor:pointer;font-size:18px;color:#5c5140;line-height:1;" style-hover="background:#e9dec6;">›</button>
+              </div>
+            </div>
+          </sc-for>
+          <button onClick="{{ shuffleScribble }}" style="width:100%;margin-top:24px;font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:13px;background:#8a4b2a;color:#f8f0de;border:none;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(90,40,20,.3);" style-hover="transform:translateY(-2px);">SURPRISE ME</button>
+          <p style="font-style:italic;font-size:15px;color:#7a6a52;margin-top:16px;">hand-drawn part packs are coming — these doodle shapes hold their place.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= MEMORY DRAWER ================= -->
+  <sc-if value="{{ isDrawer }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Memory Drawer" style="min-height:100vh;padding:64px 24px 100px;background:#e6d9bd;">
+    <div style="max-width:880px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 08</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Memory Drawer</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">జ్ఞాపకాల సొరుగు</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Things forgotten, now remembered.</p>
+      </div>
+      <div style="margin-top:48px;">
+        <div onClick="{{ toggleDrawer }}" style="background:linear-gradient(#7a5533,#5e3f24);border:2px solid #46301b;border-radius:8px 8px 0 0;padding:28px;cursor:pointer;box-shadow:0 16px 34px rgba(70,50,30,.35);text-align:center;" style-hover="background:linear-gradient(#83592f,#6a4729);">
+          <div style="width:96px;height:15px;border-radius:8px;background:#c9a15a;margin:0 auto;box-shadow:inset 0 -3px 4px rgba(0,0,0,.35);"></div>
+          <div style="font-family:'Caveat',cursive;font-size:22px;color:#f0e3c8;margin-top:12px;">{{ drawerHint }}</div>
+        </div>
+        <div style="max-height:{{ drawerMax }};overflow:hidden;transition:max-height 1.2s ease;">
+          <div style="background:#5e3f24;padding:26px 22px;border-radius:0 0 10px 10px;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;box-shadow:inset 0 12px 26px rgba(0,0,0,.4);">
+            <div style="border:1.5px dashed #8a744c;background:#f3e8cf;padding:12px 18px;transform:rotate(-2deg);font-family:'Special Elite',monospace;color:#6b4a2f;font-size:11px;"><div style="letter-spacing:2px;font-size:12px;">APSRTC</div><div style="margin-top:4px;">VJA → HYD · 04.06.1998</div></div>
+            <div style="border:1.5px dashed #8a744c;background:#fdf3ec;padding:12px 18px;transform:rotate(1.5deg);font-family:'Special Elite',monospace;color:#a5624c;font-size:11px;"><div style="letter-spacing:2px;font-size:12px;">SANDHYA 70MM</div><div style="margin-top:4px;">MATINEE · ROW K 12</div></div>
+            <div style="width:110px;height:110px;border-radius:50%;background:repeating-linear-gradient(45deg,#f7e6dd 0 8px,#fdf3ec 8px 16px);border:1px dashed #cfa08c;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Special Elite',monospace;font-size:10px;color:#a5624c;transform:rotate(3deg);">pressed<br/>flower</div>
+            <div style="background:#fff9d6;padding:16px 20px;transform:rotate(-1deg);font-family:'Caveat',cursive;font-size:21px;color:#5c5140;box-shadow:0 6px 14px rgba(0,0,0,.25);">"milk, stamps,<br/>and one good sentence"</div>
+            <div style="display:flex;align-items:center;gap:10px;background:#2f2a24;border-radius:999px;padding:10px 20px;transform:rotate(1deg);"><div style="width:12px;height:12px;border-radius:50%;background:#c9a15a;animation:flicker 1.8s ease-in-out infinite;"></div><span style="font-family:'Special Elite',monospace;font-size:11px;color:#f0e3c8;letter-spacing:1px;">amma singing · 0:42</span></div>
+            <div style="background:#f8f0de;padding:16px 20px;max-width:220px;transform:rotate(2deg);font-style:italic;font-size:16px;line-height:1.7;color:#3a332b;box-shadow:0 6px 14px rgba(0,0,0,.25);">the story began on the back of an electricity bill, and never quite forgave us for it.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= MIDNIGHT CAFE ================= -->
+  <sc-if value="{{ isCafe }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Midnight Cafe" style="min-height:100vh;padding:64px 24px 100px;background:linear-gradient(#211d26,#191621);color:#e8e2d5;">
+    <div style="max-width:940px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#8f86ad;">ROOM 09</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);color:#f0ead9;">The Midnight Café</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#c9a15a;">అర్ధరాత్రి కేఫ్</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#b9b1cf;">Where unfinished stories live. It is always 2 a.m. here.</p>
+      </div>
+      <div style="display:flex;gap:40px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:48px;">
+        <div style="width:280px;">
+          <div style="height:300px;border:10px solid #3a3324;border-radius:6px;background:linear-gradient(#232b3d,#161b28);position:relative;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.5);">
+            <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(78deg,transparent 0 13px,rgba(180,200,235,.16) 13px 14px);animation:rainFall 1.1s linear infinite;"></div>
+            <div style="position:absolute;top:26px;right:30px;width:34px;height:34px;border-radius:50%;background:#e8e2d5;opacity:.85;box-shadow:0 0 26px rgba(232,226,213,.6);"></div>
+            <div style="position:absolute;bottom:0;left:0;right:0;height:64px;background:#0e0c14;"></div>
+            <div style="position:absolute;bottom:38px;left:24px;width:8px;height:8px;background:#c9a15a;opacity:.8;"></div>
+            <div style="position:absolute;bottom:30px;left:60px;width:8px;height:8px;background:#c9a15a;opacity:.5;"></div>
+            <div style="position:absolute;bottom:42px;right:48px;width:8px;height:8px;background:#c9a15a;opacity:.65;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:16px;background:#2b2740;border:1px solid #3b3560;border-radius:999px;padding:10px 18px;"><div style="width:11px;height:11px;border-radius:50%;background:#c9a15a;animation:flicker 2s ease-in-out infinite;"></div><span style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:1px;color:#b9b1cf;">lo-fi + rain · audio coming</span></div>
+        </div>
+        <div style="flex:1;min-width:280px;max-width:520px;">
+          <div style="font-family:'Caveat',cursive;font-size:24px;color:#c9a15a;margin-bottom:10px;">tonight's page — anonymous, always</div>
+          <textarea ref="{{ cafeRef }}" onChange="{{ onCafe }}" defaultValue="{{ cafeText }}" placeholder="no one here knows your name. write the unfinished thing…" spellCheck="false" style="width:100%;box-sizing:border-box;min-height:230px;resize:vertical;background:#f4ecd8;color:#2f2a24;border:1px solid #3b3560;padding:20px 22px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;line-height:1.8;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.4);"></textarea>
+          <div style="display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap;">
+            <button onClick="{{ saveCafe }}" style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:2px;padding:11px 24px;background:none;border:1px solid #c9a15a;color:#c9a15a;border-radius:999px;cursor:pointer;" style-hover="background:#c9a15a;color:#1d1a2b;">SAVE DRAFT TO MY SHELF</button>
+            <span style="font-family:'Caveat',cursive;font-size:20px;color:#7fae8f;">{{ savedMsg }}</span>
+          </div>
+          <p style="font-style:italic;font-size:15px;color:#8f86ad;margin-top:14px;">your draft also stays on this table between visits.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= TIME CAPSULE ================= -->
+  <sc-if value="{{ isCapsule }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Time Capsule" style="min-height:100vh;padding:64px 24px 100px;background:#efe6d3;">
+    <div style="max-width:760px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 10</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Time Capsule</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">కాలపేటిక</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Write something today. Future-you opens it later.</p>
+      </div>
+      <div style="margin-top:44px;background:#fbf5e2;border:1px solid #d4c3a3;padding:clamp(24px,5vw,40px);box-shadow:0 16px 36px rgba(90,66,40,.16);">
+        <textarea ref="{{ capRef }}" onChange="{{ onCap }}" placeholder="dear future me…" spellCheck="false" style="width:100%;box-sizing:border-box;min-height:170px;resize:vertical;background:#fdf9ee;color:#2f2a24;border:1px solid #ddd0b2;padding:18px 20px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;line-height:1.8;outline:none;"></textarea>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;">
+          <span style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;color:#7a6a52;">OPEN</span>
+          <sc-for list="{{ capChips }}" as="cc" hint-placeholder-count="4">
+            <button onClick="{{ cc.pick }}" style="{{ cc.style }}" style-hover="border-color:#8a4b2a;">{{ cc.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap;">
+          <button onClick="{{ sealCapsule }}" style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:13px 30px;background:#8a4b2a;color:#f8f0de;border:none;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(90,40,20,.3);" style-hover="transform:translateY(-2px);">SEAL THE CAPSULE</button>
+          <span style="font-family:'Caveat',cursive;font-size:21px;color:#3f6b52;">{{ savedMsg }}</span>
+        </div>
+      </div>
+      <sc-if value="{{ hasCapsules }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:44px;">
+          <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:3px;color:#7a6a52;text-align:center;margin-bottom:18px;">SEALED &amp; WAITING</div>
+          <div style="display:flex;flex-wrap:wrap;gap:18px;justify-content:center;">
+            <sc-for list="{{ capsuleCards }}" as="cap" hint-placeholder-count="2">
+              <div style="position:relative;width:200px;background:#f8f0de;border:1px solid #c9b48c;padding:22px 18px 16px;text-align:center;box-shadow:0 8px 18px rgba(90,66,40,.15);">
+                <div style="width:20px;height:20px;border-radius:50%;background:#9c3d2e;margin:0 auto 10px;box-shadow:0 1px 3px rgba(0,0,0,.3);"></div>
+                <div style="font-family:'Caveat',cursive;font-size:21px;color:#5c5140;">opens {{ cap.when }}</div>
+                <div style="font-family:'Special Elite',monospace;font-size:10px;letter-spacing:1px;color:#a08a63;margin-top:6px;">sealed {{ cap.date }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= POST OFFICE ================= -->
+  <sc-if value="{{ isPost }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Post Office" style="min-height:100vh;padding:64px 24px 100px;background:#e9dec6;">
+    <div style="max-width:760px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 11</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Post Office</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">తపాలా కార్యాలయం</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Write it properly, then seal it in wax.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:38px;">
+        <sc-for list="{{ postChips }}" as="pc" hint-placeholder-count="4">
+          <button onClick="{{ pc.pick }}" style="{{ pc.style }}" style-hover="border-color:#8a4b2a;">{{ pc.label }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ postUnsealed }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top:26px;background:#fbf5e2;border:1px solid #d4c3a3;padding:clamp(24px,5vw,40px);box-shadow:0 16px 36px rgba(90,66,40,.16);">
+          <div style="font-family:'Caveat',cursive;font-size:23px;color:#8a4b2a;margin-bottom:10px;">{{ postGreeting }}</div>
+          <textarea ref="{{ postRef }}" onChange="{{ onPost }}" placeholder="take your time. the ink dries slowly here…" spellCheck="false" style="width:100%;box-sizing:border-box;min-height:190px;resize:vertical;background:#fdf9ee;color:#2f2a24;border:1px solid #ddd0b2;padding:18px 20px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;line-height:1.8;outline:none;"></textarea>
+          <div style="text-align:center;margin-top:22px;">
+            <button onClick="{{ sealPost }}" style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:13px 30px;background:#9c3d2e;color:#f8f0de;border:none;border-radius:999px;cursor:pointer;box-shadow:0 6px 16px rgba(120,40,30,.35);" style-hover="transform:translateY(-2px);">SEAL WITH WAX</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ postSealed }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:26px;text-align:center;">
+          <div style="position:relative;display:inline-block;background:#f8f0de;border:1px solid #c9b48c;width:min(84vw,340px);height:210px;box-shadow:0 16px 36px rgba(90,66,40,.2);" style-before="content:'';position:absolute;top:0;left:0;right:0;border-left:170px solid transparent;border-right:170px solid transparent;border-top:112px solid #ecdec1;">
+            <div style="position:absolute;left:50%;top:88px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:radial-gradient(circle at 36% 32%, #b8503f, #8a2f22);box-shadow:0 3px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:14px;color:#f3d9c2;animation:sealPop .5s ease-out both;">SR</div>
+          </div>
+          <div style="font-family:'Caveat',cursive;font-size:24px;color:#3f6b52;margin-top:16px;">sealed &amp; kept on your shelf</div>
+          <button onClick="{{ postAgain }}" style="margin-top:12px;font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;padding:9px 20px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">WRITE ANOTHER</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= STORY ATLAS ================= -->
+  <sc-if value="{{ isAtlas }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Story Atlas" style="min-height:100vh;padding:64px 24px 100px;background:#efe6d3;">
+    <div style="max-width:1000px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 12</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Story Atlas</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">కథల పటం</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">No folders here — stories live on the map where they happened.</p>
+      </div>
+      <div style="margin-top:44px;background:#ede0c3;border:1px solid #c9b48c;padding:clamp(22px,5vw,44px);box-shadow:0 16px 36px rgba(90,66,40,.16);position:relative;">
+        <div style="position:absolute;top:18px;right:22px;width:54px;height:54px;border-radius:50%;border:2px solid #8a744c;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:15px;color:#6b4a2f;">N</div>
+        <div style="display:flex;gap:26px;flex-wrap:wrap;justify-content:center;">
+          <div style="background:#f8f0de;border:1px dashed #b09a6b;padding:20px 24px;transform:rotate(-1deg);"><div style="font-family:'Caveat',cursive;font-size:25px;color:#8a4b2a;">Coastal Andhra</div><pre style="margin:10px 0 0;font-family:'Special Elite',monospace;font-size:13px;line-height:1.9;color:#3a332b;">│
+├── the harbour novel
+├── characters who stayed
+└── salt-air memories</pre></div>
+          <div style="background:#f8f0de;border:1px dashed #b09a6b;padding:20px 24px;transform:rotate(1deg);"><div style="font-family:'Caveat',cursive;font-size:25px;color:#8a4b2a;">Hyderabad</div><pre style="margin:10px 0 0;font-family:'Special Elite',monospace;font-size:13px;line-height:1.9;color:#3a332b;">│
+├── poems from the old city
+├── café stories
+└── the last local</pre></div>
+          <div style="background:#f8f0de;border:1px dashed #b09a6b;padding:20px 24px;transform:rotate(-0.5deg);"><div style="font-family:'Caveat',cursive;font-size:25px;color:#8a4b2a;">Godavari Banks</div><pre style="margin:10px 0 0;font-family:'Special Elite',monospace;font-size:13px;line-height:1.9;color:#3a332b;">│
+├── ferry-crossing letters
+├── grandmother's serials
+└── monsoon chapters</pre></div>
+        </div>
+        <p style="text-align:center;margin:34px 0 0;font-family:'Caveat',cursive;font-size:23px;color:#6b4a2f;">pin your own places once your stories move in.</p>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= FILM ARCHIVE ================= -->
+  <sc-if value="{{ isFilm }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Film Archive" style="min-height:100vh;padding:64px 24px 100px;background:#14110d;color:#e8e2d5;">
+    <div style="max-width:1040px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#8a744c;">ROOM 13</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);color:#f0ead9;">The Film Archive</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#c9a15a;">చలనచిత్ర భాండాగారం</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#b8a888;">An old projector room. Everything here plays like a reel.</p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:0;margin-top:48px;flex-wrap:wrap;">
+        <div style="width:120px;height:86px;background:linear-gradient(#3a332b,#241f18);border-radius:10px;position:relative;box-shadow:0 12px 26px rgba(0,0,0,.5);">
+          <div style="position:absolute;top:-26px;left:16px;width:34px;height:34px;border-radius:50%;border:5px solid #241f18;background:#141110;"></div>
+          <div style="position:absolute;top:-26px;left:62px;width:34px;height:34px;border-radius:50%;border:5px solid #241f18;background:#141110;"></div>
+          <div style="position:absolute;right:-9px;top:32px;width:20px;height:20px;border-radius:50%;background:#e8dcb8;box-shadow:0 0 18px rgba(232,220,184,.9);"></div>
+        </div>
+        <div style="width:min(420px,58vw);height:150px;background:linear-gradient(90deg,rgba(232,220,184,.22),rgba(232,220,184,0));clip-path:polygon(0 42%,0 58%,100% 100%,100% 0);animation:flicker 3.2s ease-in-out infinite;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:44px;">
+        <sc-for list="{{ filmReels }}" as="fr" hint-placeholder-count="4">
+          <div style="background:#1e1a14;border:1px solid #3a332b;padding:0;box-shadow:0 10px 24px rgba(0,0,0,.4);">
+            <div style="height:14px;background-image:repeating-linear-gradient(90deg,#0d0b08 0 10px,#1e1a14 10px 22px);"></div>
+            <div style="padding:20px 20px 22px;">
+              <div style="font-family:'Special Elite',monospace;font-size:15px;letter-spacing:1px;color:#e8dcb8;">{{ fr.title }}</div>
+              <div style="font-style:italic;font-size:15px;color:#8f7f60;margin-top:8px;line-height:1.6;">{{ fr.desc }}</div>
+            </div>
+            <div style="height:14px;background-image:repeating-linear-gradient(90deg,#0d0b08 0 10px,#1e1a14 10px 22px);"></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= VINYL ROOM ================= -->
+  <sc-if value="{{ isVinyl }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Vinyl Room" style="min-height:100vh;padding:64px 24px 100px;background:linear-gradient(#241c18,#1a1310);color:#e8e2d5;">
+    <div style="max-width:1000px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#8a744c;">ROOM 14</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);color:#f0ead9;">The Vinyl Room</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#c9a15a;">గ్రామఫోన్ గది</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#b8a888;">The needle drops… and the lyrics surface, line by line.</p>
+      </div>
+      <div style="display:flex;gap:48px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:48px;">
+        <div style="background:linear-gradient(#4a3626,#33241a);border:1px solid #5e4630;border-radius:12px;padding:30px;box-shadow:0 20px 44px rgba(0,0,0,.5);">
+          <div style="position:relative;width:280px;height:280px;">
+            <div style="position:absolute;left:0;top:0;width:260px;height:260px;border-radius:50%;background:repeating-radial-gradient(circle,#0f0d0a 0 3px,#1c1712 3px 6px);box-shadow:0 0 0 6px #241c14;animation:spin 3.6s linear infinite;animation-play-state:{{ vroomState }};display:flex;align-items:center;justify-content:center;">
+              <div style="width:86px;height:86px;border-radius:50%;background:#9c3d2e;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Special Elite',monospace;font-size:10px;color:#f3d9c2;line-height:1.4;">SAHITYA<br/>RECORDS</div>
+            </div>
+            <div style="position:absolute;right:0;top:6px;width:26px;height:26px;border-radius:50%;background:#c9a15a;box-shadow:0 3px 8px rgba(0,0,0,.4);"></div>
+            <div style="position:absolute;right:11px;top:16px;width:5px;height:160px;background:linear-gradient(#d9cbaa,#8a744c);border-radius:3px;transform-origin:top center;transform:{{ armRot }};transition:transform 1.1s ease;box-shadow:0 3px 8px rgba(0,0,0,.4);"></div>
+          </div>
+          <div style="text-align:center;margin-top:18px;">
+            <button onClick="{{ toggleVroom }}" style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;padding:11px 30px;background:none;border:1px solid #c9a15a;color:#c9a15a;border-radius:999px;cursor:pointer;" style-hover="background:#c9a15a;color:#241c18;">{{ vroomLabel }}</button>
+          </div>
+        </div>
+        <div style="width:min(88vw,320px);background:#f8f0de;color:#2f2a24;padding:28px 30px 34px;box-shadow:0 18px 40px rgba(0,0,0,.5);transform:rotate(1deg);">
+          <div style="font-family:'Caveat',cursive;font-size:24px;color:#8a4b2a;">Song One · side A</div>
+          <div style="font-family:'Special Elite',monospace;font-size:10px;letter-spacing:2px;color:#a08a63;margin:4px 0 16px;">LYRICS SURFACE AS IT SPINS</div>
+          <sc-for list="{{ vinylLyricLines }}" as="vl" hint-placeholder-count="4">
+            <div style="{{ vl.style }}">{{ vl.t }}</div>
+          </sc-for>
+          <p style="font-style:italic;font-size:14px;color:#a08a63;margin:18px 0 0;">songs &amp; audiobooks dock here when you send the audio.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= LIBRARY OF SOULS ================= -->
+  <sc-if value="{{ isLibrary }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Library of Souls" style="min-height:100vh;padding:64px 24px 100px;background:#efe6d3;">
+    <div style="max-width:940px;margin:0 auto;">
+      <div style="text-align:center;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6a52;">ROOM 15</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Library of Souls</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">ఆత్మల గ్రంథాలయం</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5c5140;">Every essay is a book. Pull one off the shelf.</p>
+      </div>
+      <div style="margin-top:44px;display:flex;flex-direction:column;gap:34px;">
+        <sc-for list="{{ shelves }}" as="shelf" hint-placeholder-count="5">
+          <div>
+            <div style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:3px;color:#a08a63;margin-bottom:10px;">{{ shelf.name }}</div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <sc-for list="{{ shelf.books }}" as="bk" hint-placeholder-count="3">
+                <div onClick="{{ bk.open }}" style="{{ bk.style }}" style-hover="transform:translateY(-6px);">{{ bk.t }}</div>
+              </sc-for>
+            </div>
+            <div style="height:12px;background:linear-gradient(#7a5533,#5e3f24);border-radius:2px;box-shadow:0 6px 12px rgba(90,66,40,.3);"></div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasOpenBook }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:48px;display:flex;justify-content:center;">
+          <div style="display:flex;width:min(92vw,720px);box-shadow:0 22px 50px rgba(90,66,40,.3);">
+            <div style="flex:1;background:#fbf5e2;border:1px solid #d4c3a3;border-right:none;padding:clamp(20px,4vw,38px);display:flex;flex-direction:column;justify-content:center;text-align:center;">
+              <div style="font-family:'Special Elite',monospace;font-size:10px;letter-spacing:3px;color:#a08a63;">SAHITYA PRESS</div>
+              <div style="font-size:clamp(20px,3.5vw,28px);font-weight:600;margin-top:12px;">{{ openBookTitle }}</div>
+              <div style="font-family:'Caveat',cursive;font-size:21px;color:#8a4b2a;margin-top:8px;">first edition</div>
+            </div>
+            <div style="width:2px;background:linear-gradient(#c9b48c,#8a744c,#c9b48c);"></div>
+            <div style="flex:1.2;background:#fdf9ee;border:1px solid #d4c3a3;border-left:none;padding:clamp(20px,4vw,38px);">
+              <p style="margin:0;font-style:italic;font-size:18px;line-height:1.9;color:#3a332b;">{{ openBookExcerpt }}</p>
+              <div style="text-align:right;margin-top:18px;"><button onClick="{{ closeBook }}" style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:1px;padding:8px 18px;background:none;border:1px solid #a08a63;color:#5c5140;cursor:pointer;" style-hover="background:#e9dec6;">CLOSE THE BOOK</button></div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= DREAM BOARD ================= -->
+  <sc-if value="{{ isDream }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Dream Board" style="min-height:100vh;padding:64px 24px 100px;background-color:#b98d5f;background-image:radial-gradient(rgba(90,60,30,.22) 1.5px,transparent 1.5px);background-size:16px 16px;">
+    <div style="max-width:1040px;margin:0 auto;">
+      <div style="text-align:center;color:#3a2612;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#6e4a24;">ROOM 16</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Dream Board</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#7a3d20;">కలల పలక</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5e3d1d;">Polaroids, quotes and lyrics — tied together with red thread.</p>
+      </div>
+      <div style="position:relative;margin-top:48px;border:14px solid #6e4a24;border-radius:4px;background:rgba(255,244,220,.08);padding:clamp(20px,4vw,44px);box-shadow:0 20px 44px rgba(60,35,10,.4);">
+        <div style="position:absolute;left:18%;top:30%;width:30%;height:2px;background:#b3382c;transform:rotate(9deg);display:{{ sideEnv }};box-shadow:0 1px 2px rgba(0,0,0,.3);"></div>
+        <div style="position:absolute;right:16%;top:34%;width:26%;height:2px;background:#b3382c;transform:rotate(-14deg);display:{{ sideEnv }};box-shadow:0 1px 2px rgba(0,0,0,.3);"></div>
+        <div style="position:absolute;left:34%;bottom:26%;width:30%;height:2px;background:#b3382c;transform:rotate(-6deg);display:{{ sideEnv }};box-shadow:0 1px 2px rgba(0,0,0,.3);"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:38px;justify-content:center;align-items:flex-start;">
+          <div style="position:relative;background:#fdf9ef;padding:10px 10px 40px;transform:rotate(-3deg);box-shadow:0 12px 26px rgba(60,35,10,.35);">
+            <div style="position:absolute;top:-7px;left:50%;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:#b3382c;box-shadow:0 2px 4px rgba(0,0,0,.4);z-index:2;"></div>
+            <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="dream-1" placeholder="a scene you loved" shape="rect" style="width:210px;height:170px;" hint-size="210px,170px"></x-import>
+            <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:'Caveat',cursive;font-size:21px;color:#5c5140;">that one frame</div>
+          </div>
+          <div style="position:relative;background:#f8f0de;padding:22px 24px;transform:rotate(2deg);max-width:220px;box-shadow:0 12px 26px rgba(60,35,10,.35);">
+            <div style="position:absolute;top:-7px;left:50%;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:#c9a15a;box-shadow:0 2px 4px rgba(0,0,0,.4);"></div>
+            <div style="font-style:italic;font-size:18px;line-height:1.7;color:#3a332b;">"cinema is just memory, with a projector."</div>
+          </div>
+          <div style="position:relative;background:#fff9d6;padding:20px 22px;transform:rotate(-1.5deg);box-shadow:0 12px 26px rgba(60,35,10,.35);">
+            <div style="position:absolute;top:-7px;left:50%;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:#3f6b52;box-shadow:0 2px 4px rgba(0,0,0,.4);"></div>
+            <div style="font-family:'Caveat',cursive;font-size:22px;line-height:1.5;color:#5c5140;">నీ పాట నా గుండెలో —<br/>still humming.</div>
+          </div>
+          <div style="position:relative;background:#fdf9ef;padding:10px 10px 40px;transform:rotate(2.5deg);box-shadow:0 12px 26px rgba(60,35,10,.35);">
+            <div style="position:absolute;top:-7px;left:50%;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:#b3382c;box-shadow:0 2px 4px rgba(0,0,0,.4);z-index:2;"></div>
+            <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="dream-2" placeholder="pin a photograph" shape="rect" style="width:210px;height:170px;" hint-size="210px,170px"></x-import>
+            <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:'Caveat',cursive;font-size:21px;color:#5c5140;">someday, this</div>
+          </div>
+          <div style="position:relative;background:#f8f0de;padding:22px 24px;transform:rotate(-2deg);max-width:200px;box-shadow:0 12px 26px rgba(60,35,10,.35);">
+            <div style="position:absolute;top:-7px;left:50%;margin-left:-7px;width:14px;height:14px;border-radius:50%;background:#7d5a9c;box-shadow:0 2px 4px rgba(0,0,0,.4);"></div>
+            <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;line-height:1.8;color:#5c5140;">finish the novel.<br/>record song three.<br/>write to the sea.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= INK WORKSHOP ================= -->
+  <sc-if value="{{ isInk }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Ink Workshop" style="min-height:100vh;padding:64px 24px 100px;background:#d8c39a;">
+    <div style="max-width:880px;margin:0 auto;">
+      <div style="text-align:center;color:#3a2f1e;">
+        <div style="font-family:'Special Elite',monospace;font-size:13px;letter-spacing:4px;color:#7a6146;">ROOM 17</div>
+        <h2 style="margin:10px 0 4px;font-weight:600;font-size:clamp(29px,6.5vw,40px);">The Ink Workshop</h2>
+        <div style="font-family:'Ramaraja',serif;font-size:20px;color:#8a4b2a;">సిరా వర్క్‌షాప్</div>
+        <p style="margin:8px 0 0;font-style:italic;font-size:18px;color:#5f4f36;">An artist's desk with real ink. Go on, make a mark.</p>
+      </div>
+      <div style="margin-top:44px;background:#6e4a24;padding:clamp(14px,3vw,26px);border-radius:10px;box-shadow:0 20px 44px rgba(70,50,30,.4);">
+        <canvas ref="{{ inkRef }}" width="760" height="420" onPointerDown="{{ inkDown }}" onPointerMove="{{ inkMove }}" onPointerUp="{{ inkUp }}" style="display:block;width:100%;height:auto;background:#fdf9ee;border:1px solid #ddd0b2;touch-action:none;cursor:crosshair;box-shadow:inset 0 2px 8px rgba(90,66,40,.15);"></canvas>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;color:#f0e3c8;">INKS</span>
+            <sc-for list="{{ inkDots }}" as="dot" hint-placeholder-count="4">
+              <div onClick="{{ dot.pick }}" style="{{ dot.style }}"></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:52px;height:52px;border-radius:50%;background:#9c3d2e;color:#f3d9c2;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',monospace;font-size:11px;transform:rotate(-8deg);box-shadow:0 4px 10px rgba(0,0,0,.3);">SR</div>
+            <div style="width:52px;height:52px;border-radius:50%;background:#3f6b52;color:#f3d9c2;display:flex;align-items:center;justify-content:center;font-family:'Ramaraja',serif;font-size:13px;transform:rotate(6deg);box-shadow:0 4px 10px rgba(0,0,0,.3);">పోస్ట్</div>
+            <button onClick="{{ clearInk }}" style="font-family:'Special Elite',monospace;font-size:11px;letter-spacing:2px;padding:10px 20px;background:none;border:1px solid #f0e3c8;color:#f0e3c8;cursor:pointer;border-radius:999px;" style-hover="background:rgba(240,227,200,.15);">FRESH PAGE</button>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:22px;font-family:'Caveat',cursive;font-size:23px;color:#6b4a2f;">handwritten fonts, stamps &amp; paper textures join the desk soon.</p>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ================= THE UNWRITTEN ROOM (SECRET) ================= -->
+  <sc-if value="{{ isSecret }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="The Unwritten Room" style="min-height:100vh;padding:80px 24px 120px;background:radial-gradient(720px 480px at 50% 24%, #241f38 0%, #131120 62%);color:#e8e2d5;display:flex;align-items:center;justify-content:center;">
+    <div style="max-width:620px;text-align:center;">
+      <div style="position:relative;display:inline-block;margin-bottom:26px;">
+        <div style="width:16px;height:22px;margin:0 auto;border-radius:50% 50% 44% 44%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 78%, #f3d9a0, #e8a83e 60%, rgba(232,168,62,0));box-shadow:0 0 34px rgba(232,168,62,.55);animation:flicker 1.7s ease-in-out infinite;"></div>
+        <div style="width:26px;height:64px;margin:0 auto;background:linear-gradient(#efe6d3,#d9cbaa);border-radius:4px;"></div>
+        <div style="width:56px;height:10px;margin:0 auto;background:#8a744c;border-radius:50%;"></div>
+      </div>
+      <div style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:4px;color:#8f86ad;">ROOM 18 · FOUND ONLY BY THOSE WHO WANDER</div>
+      <h2 style="margin:14px 0 6px;font-weight:600;font-size:clamp(30px,7vw,44px);color:#f0ead9;">The Unwritten Room</h2>
+      <div style="font-family:'Ramaraja',serif;font-size:21px;color:#c9a15a;">అలిఖిత గది</div>
+      <p style="font-style:italic;font-size:19px;line-height:1.8;color:#b9b1cf;margin:20px 0 0;">Every mansion keeps one room empty — for the story that hasn't been written yet. This one is yours. Leave only a first line, and come back for the rest of it someday.</p>
+      <input ref="{{ secretRef }}" onChange="{{ onSecret }}" placeholder="the first line of the unwritten story…" spellCheck="false" style="width:100%;box-sizing:border-box;margin-top:30px;background:none;border:none;border-bottom:1px solid #47406e;color:#f0ead9;font-family:'Caveat',cursive;font-size:26px;text-align:center;padding:10px 6px;outline:none;" />
+      <div style="margin-top:22px;">
+        <button onClick="{{ keepSecret }}" style="font-family:'Special Elite',monospace;font-size:12px;letter-spacing:3px;padding:12px 30px;background:none;border:1px solid #c9a15a;color:#c9a15a;border-radius:999px;cursor:pointer;" style-hover="background:#c9a15a;color:#131120;">KEEP IT HERE</button>
+        <div style="font-family:'Caveat',cursive;font-size:21px;color:#7fae8f;min-height:28px;margin-top:12px;">{{ savedMsg }}</div>
+      </div>
+      <p style="font-family:'Caveat',cursive;font-size:20px;color:#8f86ad;margin-top:26px;">you found the hidden staircase. keep it secret.</p>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;typingSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:70,&quot;min&quot;:30,&quot;max&quot;:160,&quot;step&quot;:10,&quot;unit&quot;:&quot;ms&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Typewriter&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#8a4b2a&quot;,&quot;options&quot;:[&quot;#8a4b2a&quot;,&quot;#9c3d2e&quot;,&quot;#3f6b52&quot;,&quot;#7d5a9c&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;grain&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  state = { page: 'home', typed: '', lineIdx: 3, doneLines: [], vinyl: true, cassette: false, ink: true, inkStep: 0, userText: '', pressed: '', openLetter: -1, scribble: { skin: 0, hair: 0, eyes: 0, mouth: 0, extra: 0 }, night: false, roomsOpen: false, accountOpen: false, profile: null, shelf: [], signName: '', drawerOpen: false, capWhen: 'in one year', capText: '', capsules: [], postType: 'a love letter', postText: '', postSealed: false, vinylRoom: false, openBook: null, cafeText: '', inkColor: '#2f2a24', secretLine: '', savedMsg: '' };
+  lines = [
+    { t: "the rain here still smells like my grandmother's courtyard.", by: "— మేఘన, Vijayawada" },
+    { t: "i wrote your name in the margin of every book i never finished.", by: "— anonymous, Hyderabad" },
+    { t: "అమ్మ చేతిరాతలో నా పేరు ఇంకా భద్రంగా ఉంది.", by: "— Ravi, Guntur" },
+    { t: "some letters are not meant to be sent, only to be written.", by: "— పద్మ, Chennai" },
+    { t: "the last local train carries more poems than passengers.", by: "— anonymous, Secunderabad" },
+    { t: "i keep a chair by the window for the person i used to be.", by: "— Kavya, Warangal" },
+    { t: "వాన వెలిసినా, కాగితం మీద చినుకులు ఆగలేదు.", by: "— Suresh, Rajahmundry" }
+  ];
+  lyrics = ["under the tamarind sky,", "your voice folded into dusk —", "నీ పాట నా గుండెలో,", "still humming after the rain."];
+  letters = [
+    { label: 'open when it rains', seal: '#3f6b52', body: 'Go stand where you can hear it properly. Not the news of the rain — the rain itself. Somewhere a first line is getting written because of this weather, and it might as well be yours.', ps: 'take chai with you. — ఆకాశం' },
+    { label: 'open when you miss home', seal: '#9c3d2e', body: 'Home is not the house. It is the particular way the evening light fell on the kitchen wall while someone called your name for dinner. You carry that light. It travels well.', ps: 'అమ్మ కూడా నిన్ను తలుచుకుంటోంది.' },
+    { label: "open when you can't sleep", seal: '#7d5a9c', body: 'Three a.m. is not an emergency; it is a reading room. The whole world has left you alone with the good sentences. Write one down and the night will consider its job done.', ps: 'the moon is also awake. keep company.' },
+    { label: 'open on your birthday', seal: '#c9a15a', body: 'Another ring in the tree. May this year give you one letter worth keeping, one song worth repeating, and one afternoon so slow it feels borrowed.', ps: 'పుట్టినరోజు శుభాకాంక్షలు!' },
+    { label: 'open when the song ends', seal: '#3f6b52', body: 'That silence right after the last note — that is where the lyric actually lives. Sit in it for a moment before you press anything else.', ps: 'now play it again.' },
+    { label: 'open when you finish the book', seal: '#9c3d2e', body: 'Do not start the next one tonight. Let the characters walk around your room a little longer. They came a long way to meet you.', ps: 'shelve it gently.' }
+  ];
+  scOpts = {
+    skin: { label: 'SKIN', names: ['fair', 'wheat', 'tan', 'deep'], colors: ['#f2d3b3', '#e3b58a', '#c68a5b', '#9c6a42'] },
+    hair: { label: 'HAIR', names: ['bob', 'bun', 'curls', 'none'] },
+    eyes: { label: 'EYES', names: ['round', 'sleepy', 'awake'] },
+    mouth: { label: 'MOUTH', names: ['smile', 'hmm', 'oh'] },
+    extra: { label: 'EXTRA', names: ['bindi', 'blush', 'none'] }
+  };
+  componentDidMount() {
+    this.state.doneLines = this.lines.slice(0, 3);
+    this.onR = () => this.setState({ w: window.innerWidth });
+    window.addEventListener('resize', this.onR);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('sr-house') || '{}'); } catch (err) { saved = {}; }
+    this.setState({ w: window.innerWidth, profile: saved.profile || null, shelf: saved.shelf || [], capsules: saved.capsules || [], cafeText: saved.cafeDraft || '', night: !!saved.night });
+    this.typeTick();
+  }
+  persist(extra) {
+    const s = { ...this.state, ...extra };
+    try { localStorage.setItem('sr-house', JSON.stringify({ profile: s.profile, shelf: s.shelf, capsules: s.capsules, cafeDraft: s.cafeText, night: s.night })); } catch (err) {}
+  }
+  addToShelf(room, text) {
+    const t = (text || '').trim();
+    if (!t) { this.setState({ savedMsg: 'write something first ~' }); this.flashMsg(); return; }
+    const shelf = [{ room, text: t.slice(0, 500), date: new Date().toLocaleDateString('en-GB') }, ...this.state.shelf].slice(0, 30);
+    this.setState({ shelf, savedMsg: 'kept safely on your shelf ✓' });
+    this.persist({ shelf });
+    this.flashMsg();
+  }
+  flashMsg() { clearTimeout(this.mt); this.mt = setTimeout(() => this.setState({ savedMsg: '' }), 2600); }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.pt); window.removeEventListener('resize', this.onR); }
+  typeTick() {
+    const speed = this.props.typingSpeed ?? 70;
+    const line = this.lines[this.state.lineIdx % this.lines.length];
+    if (this.state.typed.length < line.t.length) {
+      this.t = setTimeout(() => { this.setState(s => ({ typed: line.t.slice(0, s.typed.length + 1) })); this.typeTick(); }, speed);
+    } else {
+      this.t = setTimeout(() => {
+        this.setState(s => ({ doneLines: [...s.doneLines, line].slice(-5), typed: '', lineIdx: s.lineIdx + 1 }));
+        this.typeTick();
+      }, 2800);
+    }
+  }
+  go(p) { return () => { this.setState({ page: p, roomsOpen: false, accountOpen: false }); window.scrollTo(0, 0); }; }
+  typeChar(ch) { if (this.ta) { this.ta.value += ch; this.ta.focus(); this.setState({ userText: this.ta.value }); } else { this.setState(s => ({ userText: s.userText + ch })); } this.flash(ch); }
+  flash(ch) { this.setState({ pressed: (ch || '').toUpperCase() }); clearTimeout(this.pt); this.pt = setTimeout(() => this.setState({ pressed: '' }), 150); }
+  typeVals() {
+    const rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+    const base = { width: 'clamp(28px,7.5vw,40px)', height: 'clamp(28px,7.5vw,40px)', borderRadius: '50%', border: '1px solid #17130f', background: 'radial-gradient(circle at 35% 30%, #f7f0dd, #d9cbaa)', fontFamily: "'Special Elite',monospace", fontSize: 'clamp(10px,2.6vw,13px)', color: '#2f2a24', cursor: 'pointer', boxShadow: '0 3px 0 #141110', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, transition: 'transform .07s, box-shadow .07s' };
+    const down = { transform: 'translateY(3px)', boxShadow: '0 0 0 #141110' };
+    const keyRows = rows.map(r => ({ keys: r.split('').map(ch => ({ ch, click: () => this.typeChar(/[A-Z]/.test(ch) ? ch.toLowerCase() : ch), style: this.state.pressed === ch ? { ...base, ...down } : base })) }));
+    const spaceBase = { width: 'min(260px,58vw)', height: '28px', borderRadius: '14px', border: '1px solid #17130f', background: 'linear-gradient(#4a4238,#332c24)', cursor: 'pointer', boxShadow: '0 3px 0 #141110', transition: 'transform .07s, box-shadow .07s' };
+    return {
+      keyRows,
+      spaceStyle: this.state.pressed === ' ' ? { ...spaceBase, ...down } : spaceBase,
+      userText: this.state.userText,
+      showTypeHint: this.state.userText.length === 0,
+      onType: (e) => { const v = e.target.value; this.flash(v.slice(-1)); this.setState({ userText: v }); },
+      taRef: (el) => { this.ta = el; },
+      focusPaper: () => { if (this.ta) this.ta.focus(); },
+      pressSpace: () => this.typeChar(' ')
+    };
+  }
+  houseVals(accent) {
+    const st = this.state;
+    const page = st.page;
+    const chip = (sel) => ({ fontFamily: "'Special Elite',monospace", fontSize: '11px', letterSpacing: '1px', padding: '8px 16px', borderRadius: '999px', cursor: 'pointer', background: sel ? accent : 'none', color: sel ? '#f8f0de' : '#5c5140', border: '1px solid ' + (sel ? accent : '#a08a63') });
+    const pt = (e) => { const r = e.currentTarget.getBoundingClientRect(); return [(e.clientX - r.left) * e.currentTarget.width / r.width, (e.clientY - r.top) * e.currentTarget.height / r.height]; };
+    const greet = { 'a love letter': 'my dearest —', 'a gratitude letter': 'thank you, truly —', 'a farewell letter': 'before I go —', 'to my younger self': 'little one —' };
+    const shelvesDef = [
+      ['CINEMA SHELF', [['Cinepedia Notes', '#9c3d2e', 150, 'The interval is not a pause; it is the film taking a breath before it tells you the truth.'], ['Song Picturisations', '#3f6b52', 132, 'Some songs were shot so tenderly that the trees in them still remember the choreography.'], ['The Interval Point', '#6b4a2f', 142, 'Every good screenplay hides its heart at the exact minute you go out for samosas.']]],
+      ['MUSIC SHELF', [['Lyrics I Loved', '#7d5a9c', 146, 'A great lyric is a letter that learned to hum. This shelf keeps the ones that hummed back.'], ['Raaga Diary', '#9c3d2e', 128, 'Morning raagas for courtyards, evening raagas for bus windows — a listener\u2019s field notes.']]],
+      ['CRICKET SHELF', [['Eden Evenings', '#3f6b52', 138, 'Ninety overs of patience, one ball of magic — essays on the slowest kind of drama.']]],
+      ['PERSONAL ESSAYS', [['Letters Home', '#6b4a2f', 150, 'Everything I could not say on the phone, folded into envelopes that never needed stamps.'], ['Monsoon Pieces', '#9c3d2e', 134, 'Rain is the oldest editor: it makes everyone sit still and finish their sentences.']]],
+      ['ANIME SHELF', [['Frames & Feelings', '#7d5a9c', 144, 'Hand-drawn worlds where even the wind gets a character arc — notes from a devoted viewer.']]]
+    ];
+    const shelves = shelvesDef.map(([name, books]) => ({
+      name,
+      books: books.map(([t, c, hpx, e]) => ({
+        t,
+        open: () => this.setState({ openBook: { t, e } }),
+        style: { writingMode: 'vertical-rl', textOrientation: 'mixed', fontFamily: "'Cormorant Garamond',serif", fontSize: '15px', fontWeight: 600, color: '#f3e8cf', background: c, padding: '14px 9px', height: hpx + 'px', borderRadius: '3px 3px 0 0', cursor: 'pointer', boxShadow: 'inset -4px 0 8px rgba(0,0,0,.28)', transition: 'transform .2s', display: 'flex', alignItems: 'center', justifyContent: 'center' }
+      }))
+    }));
+    return {
+      isDrawer: page === 'drawer', isCafe: page === 'cafe', isCapsule: page === 'capsule', isPost: page === 'post', isAtlas: page === 'atlas', isFilm: page === 'film', isVinyl: page === 'vinyl', isLibrary: page === 'library', isDream: page === 'dream', isInk: page === 'ink', isSecret: page === 'secret',
+      goSecret: this.go('secret'),
+      roomsOpen: st.roomsOpen, accountOpen: st.accountOpen,
+      toggleRooms: () => this.setState(s => ({ roomsOpen: !s.roomsOpen, accountOpen: false })),
+      toggleAccount: () => this.setState(s => ({ accountOpen: !s.accountOpen, roomsOpen: false })),
+      nightOp: st.night ? 1 : 0, nightLabel: st.night ? 'DAY' : 'NIGHT',
+      toggleNight: () => { const night = !this.state.night; this.setState({ night }); this.persist({ night }); },
+      hasProfile: !!st.profile, noProfile: !st.profile,
+      profileName: st.profile ? st.profile.name : '', profileInitial: st.profile ? st.profile.name.charAt(0).toUpperCase() : '',
+      accountLabel: st.profile ? st.profile.name.split(' ')[0].toUpperCase() : 'SIGN IN',
+      onSignName: (e) => this.setState({ signName: e.target.value }),
+      signIn: () => { const profile = { name: (this.state.signName || '').trim() || 'Writer' }; this.setState({ profile, accountOpen: true }); this.persist({ profile }); },
+      signOut: () => { this.setState({ profile: null }); this.persist({ profile: null }); },
+      shelfEmpty: st.shelf.length === 0,
+      shelfItems: st.shelf.map((sv, i) => ({
+        room: sv.room, date: sv.date,
+        snippet: sv.text.length > 84 ? sv.text.slice(0, 84) + '…' : sv.text,
+        remove: () => { const shelf = this.state.shelf.filter((x, j) => j !== i); this.setState({ shelf }); this.persist({ shelf }); }
+      })),
+      savedMsg: st.savedMsg,
+      saveTypewriter: () => this.addToShelf('Typewriter', this.state.userText),
+      drawerHint: st.drawerOpen ? 'slide it shut' : 'pull the drawer open',
+      drawerMax: st.drawerOpen ? '760px' : '0px',
+      toggleDrawer: () => this.setState(s => ({ drawerOpen: !s.drawerOpen })),
+      cafeText: st.cafeText,
+      cafeRef: (el) => { this.cafeEl = el; },
+      onCafe: (e) => { this.setState({ cafeText: e.target.value }); this.persist({ cafeText: e.target.value }); },
+      saveCafe: () => this.addToShelf('Midnight Café', this.state.cafeText),
+      capRef: (el) => { this.capEl = el; },
+      onCap: (e) => this.setState({ capText: e.target.value }),
+      capChips: ['in one month', 'in one year', 'in five years', 'on my birthday'].map(label => ({ label, pick: () => this.setState({ capWhen: label }), style: chip(st.capWhen === label) })),
+      sealCapsule: () => {
+        const cs = this.state;
+        const t = (cs.capText || '').trim();
+        if (!t) { this.setState({ savedMsg: 'write something first ~' }); this.flashMsg(); return; }
+        const capsules = [{ when: cs.capWhen, date: new Date().toLocaleDateString('en-GB'), text: t }, ...cs.capsules].slice(0, 20);
+        this.setState({ capsules, capText: '', savedMsg: 'sealed. see you ' + cs.capWhen + ' ✓' });
+        if (this.capEl) this.capEl.value = '';
+        this.persist({ capsules }); this.flashMsg();
+      },
+      hasCapsules: st.capsules.length > 0,
+      capsuleCards: st.capsules.map(c => ({ when: c.when, date: c.date })),
+      postChips: ['a love letter', 'a gratitude letter', 'a farewell letter', 'to my younger self'].map(label => ({ label, pick: () => this.setState({ postType: label, postSealed: false }), style: chip(st.postType === label) })),
+      postGreeting: greet[st.postType],
+      postUnsealed: !st.postSealed, postSealed: st.postSealed,
+      postRef: (el) => { this.postEl = el; },
+      onPost: (e) => this.setState({ postText: e.target.value }),
+      sealPost: () => {
+        const ps = this.state;
+        const t = (ps.postText || '').trim();
+        if (!t) { this.setState({ savedMsg: 'write something first ~' }); this.flashMsg(); return; }
+        this.addToShelf('Post Office · ' + ps.postType, t);
+        this.setState({ postSealed: true, postText: '' });
+        if (this.postEl) this.postEl.value = '';
+      },
+      postAgain: () => this.setState({ postSealed: false }),
+      filmReels: [
+        { title: 'CINEPEDIA', desc: 'an encyclopedia of the films that raised us.' },
+        { title: 'FICTIONARY', desc: 'invented words for feelings only cinema has.' },
+        { title: 'SCREENPLAY NOTES', desc: 'scene-by-scene readings of the great scripts.' },
+        { title: 'DIRECTORS', desc: 'portraits of the people behind the camera.' }
+      ],
+      vroomState: st.vinylRoom ? 'running' : 'paused',
+      vroomLabel: st.vinylRoom ? 'LIFT THE NEEDLE' : 'DROP THE NEEDLE',
+      armRot: st.vinylRoom ? 'rotate(26deg)' : 'rotate(-14deg)',
+      toggleVroom: () => this.setState(s => ({ vinylRoom: !s.vinylRoom })),
+      vinylLyricLines: this.lyrics.map((t, i) => ({
+        t,
+        style: { fontFamily: "'Cormorant Garamond',serif", fontStyle: 'italic', fontSize: '18px', lineHeight: '1.9', opacity: st.vinylRoom ? undefined : .18, animation: st.vinylRoom ? 'inkline 1.1s ease-out both' : 'none', animationDelay: (i * 1.2 + 1.1) + 's' }
+      })),
+      shelves,
+      hasOpenBook: !!st.openBook,
+      openBookTitle: st.openBook ? st.openBook.t : '', openBookExcerpt: st.openBook ? st.openBook.e : '',
+      closeBook: () => this.setState({ openBook: null }),
+      inkRef: (el) => { if (el && el !== this.cv) { this.cv = el; this.cx = el.getContext('2d'); this.cx.lineCap = 'round'; this.cx.lineJoin = 'round'; } },
+      inkDown: (e) => { this.drawing = true; this.lastPt = pt(e); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} },
+      inkMove: (e) => { if (!this.drawing || !this.cx) return; const p = pt(e); this.cx.strokeStyle = this.state.inkColor; this.cx.lineWidth = 2.6; this.cx.beginPath(); this.cx.moveTo(this.lastPt[0], this.lastPt[1]); this.cx.lineTo(p[0], p[1]); this.cx.stroke(); this.lastPt = p; },
+      inkUp: () => { this.drawing = false; },
+      clearInk: () => { if (this.cx && this.cv) this.cx.clearRect(0, 0, this.cv.width, this.cv.height); },
+      inkDots: ['#2f2a24', '#9c3d2e', '#3f6b52', '#7d5a9c'].map(c => ({
+        pick: () => this.setState({ inkColor: c }),
+        style: { width: '28px', height: '28px', borderRadius: '50%', background: c, cursor: 'pointer', boxShadow: st.inkColor === c ? '0 0 0 3px #f0e3c8' : '0 2px 5px rgba(0,0,0,.3)' }
+      })),
+      secretRef: (el) => { this.secretEl = el; },
+      onSecret: (e) => this.setState({ secretLine: e.target.value }),
+      keepSecret: () => { const line = this.state.secretLine; this.addToShelf('The Unwritten Room', line); if ((line || '').trim() && this.secretEl) { this.secretEl.value = ''; this.setState({ secretLine: '' }); } }
+    };
+  }
+  roomVals() {
+    const s = this.state.scribble;
+    const sc = this.scOpts;
+    const hairC = '#3a2a1e';
+    const hidden = { display: 'none' };
+    const abs = { position: 'absolute' };
+    const faceStyle = { ...abs, left: '35px', top: '70px', width: '170px', height: '170px', borderRadius: '50%', background: sc.skin.colors[s.skin], border: '2px solid rgba(60,40,25,.3)', zIndex: 1 };
+    const hairSets = [
+      { main: { left: '20px', top: '48px', width: '200px', height: '190px', borderRadius: '100px 100px 60px 60px' }, extra: null },
+      { main: { left: '28px', top: '52px', width: '184px', height: '100px', borderRadius: '92px 92px 0 0' }, extra: { left: '96px', top: '20px', width: '48px', height: '48px', borderRadius: '50%' } },
+      { main: { left: '12px', top: '40px', width: '216px', height: '130px', borderRadius: '50%' }, extra: null },
+      { main: null, extra: null }
+    ];
+    const h = hairSets[s.hair];
+    const mk = (o) => o ? { ...abs, background: hairC, zIndex: 0, ...o } : hidden;
+    const eyeSets = [
+      [{ left: '82px', top: '132px', width: '13px', height: '13px', borderRadius: '50%', background: '#2f2a24' }, { left: '145px' }],
+      [{ left: '78px', top: '138px', width: '20px', height: '3px', background: '#2f2a24', borderRadius: '2px' }, { left: '142px' }],
+      [{ left: '79px', top: '129px', width: '11px', height: '11px', borderRadius: '50%', border: '3px solid #2f2a24', background: '#fff' }, { left: '142px' }]
+    ];
+    const e = eyeSets[s.eyes];
+    const eyeL = { ...abs, zIndex: 2, ...e[0] };
+    const eyeR = { ...eyeL, ...e[1] };
+    const mouthSets = [
+      { left: '98px', top: '176px', width: '44px', height: '20px', borderBottom: '3px solid #2f2a24', borderRadius: '0 0 44px 44px' },
+      { left: '105px', top: '190px', width: '30px', height: '3px', background: '#2f2a24' },
+      { left: '112px', top: '180px', width: '15px', height: '15px', borderRadius: '50%', border: '3px solid #2f2a24' }
+    ];
+    const mouthStyle = { ...abs, zIndex: 2, ...mouthSets[s.mouth] };
+    const extraSets = [
+      [{ left: '116px', top: '106px', width: '9px', height: '9px', borderRadius: '50%', background: '#9c3d2e' }, null],
+      [{ left: '60px', top: '162px', width: '24px', height: '13px', borderRadius: '50%', background: 'rgba(215,115,105,.5)' }, { left: '156px', top: '162px', width: '24px', height: '13px', borderRadius: '50%', background: 'rgba(215,115,105,.5)' }],
+      [null, null]
+    ];
+    const ex = extraSets[s.extra];
+    const mkx = (o) => o ? { ...abs, zIndex: 3, ...o } : hidden;
+    const cycle = (cat, d) => () => this.setState(st => ({ scribble: { ...st.scribble, [cat]: (st.scribble[cat] + d + sc[cat].names.length) % sc[cat].names.length } }));
+    const scribbleRows = Object.keys(sc).map(cat => ({ label: sc[cat].label, value: sc[cat].names[s[cat]], prev: cycle(cat, -1), next: cycle(cat, 1) }));
+    const letterCards = this.letters.map((l, i) => ({
+      label: l.label, open: () => this.setState({ openLetter: i }),
+      sealStyle: { position: 'absolute', left: '50%', top: '58px', width: '17px', height: '17px', marginLeft: '-9px', borderRadius: '50%', background: l.seal, boxShadow: '0 1px 2px rgba(0,0,0,.25)' }
+    }));
+    const ol = this.letters[this.state.openLetter];
+    const r = () => Math.floor(Math.random() * 4);
+    return {
+      letterCards, hasOpenLetter: !!ol,
+      openLetterLabel: ol ? ol.label : '', openLetterBody: ol ? ol.body : '', openLetterPs: ol ? ol.ps : '',
+      closeLetter: () => this.setState({ openLetter: -1 }),
+      goLetters: this.go('letters'), goBooth: this.go('booth'), goJournal: this.go('journal'), goScrapbook: this.go('scrap'), goScribble: this.go('scribble'),
+      faceStyle, hairMain: mk(h.main), hairExtra: mk(h.extra), eyeL, eyeR, mouthStyle, extraA: mkx(ex[0]), extraB: mkx(ex[1]),
+      scribbleRows,
+      shuffleScribble: () => this.setState({ scribble: { skin: r(), hair: r(), eyes: r() % 3, mouth: r() % 3, extra: r() % 3 } })
+    };
+  }
+  renderVals() {
+    const { page } = this.state;
+    const accent = this.props.accent ?? '#8a4b2a';
+    const navBtn = { fontFamily: "'Special Elite',monospace", fontSize: '12px', letterSpacing: '1px', background: 'none', border: 'none', padding: '8px 6px', cursor: 'pointer', color: '#7a6a52' };
+    const nightBtn = { ...navBtn, border: '1px solid #a08a63', borderRadius: '999px', padding: '7px 14px' };
+    const acctBtn = { ...navBtn, background: accent, color: '#f8f0de', borderRadius: '999px', padding: '8px 16px', fontSize: '11px' };
+    const cardBase = { background: '#f7efdd', border: '1px solid #d4c3a3', padding: '26px 26px 22px', cursor: 'pointer', transition: 'transform .25s, box-shadow .25s', boxShadow: '0 6px 16px rgba(90,66,40,.1)' };
+    const defs = {
+      type: ['01', 'The Communal Typewriter', 'ఒక్క వాక్యం చాలు', 'One shared sheet of paper — and a machine you can really type on, English or Telugu.'],
+      booth: ['02', 'The Photo Booth', 'జ్ఞాపకాల పెట్టె', 'Drop photographs into strips and polaroids; the booth keeps them dated and safe.'],
+      journal: ['03', 'Journal Templates', 'పాత డైరీ పుటలు', 'Pressed-flower diaries, midnight marginalia, and a wanderer\u2019s log — pick a page.'],
+      audio: ['04', 'The Listening Room', 'పాటలు', 'Gramophone, cassette, or self-inking lyrics — three ways to hear the songs.'],
+      letters: ['05', 'Open-When Letters', 'తెరవని ఉత్తరాలు', 'Sealed letters for future days: open when it rains, open when you miss home.'],
+      scrap: ['06', 'The Scrapbook', 'కత్తిరింపుల పుస్తకం', 'Tape, stickers, torn tickets — a collage board that keeps whatever you pin.'],
+      scribble: ['07', 'Scribble Portraits', 'గీతల బొమ్మలు', 'Build a doodled self-portrait from mix-and-match parts, Picrew-style.'],
+      drawer: ['08', 'The Memory Drawer', 'జ్ఞాపకాల సొరుగు', 'An old wooden drawer of tickets, pressed flowers and voices — slide it open.'],
+      cafe: ['09', 'The Midnight Café', 'అర్ధరాత్రి కేఫ్', 'A rainy 2 a.m. café where unfinished stories sit with their chai.'],
+      capsule: ['10', 'The Time Capsule', 'కాలపేటిక', 'Write something today; seal it for a future you to open.'],
+      post: ['11', 'The Post Office', 'తపాలా కార్యాలయం', 'Love, gratitude, farewell — write it properly, then seal it in wax.'],
+      atlas: ['12', 'The Story Atlas', 'కథల పటం', 'Stories shelved by geography — every tale lives on the map where it happened.'],
+      film: ['13', 'The Film Archive', 'చలనచిత్ర భాండాగారం', 'A projector room for cinepedia, fictionary and screenplay notes.'],
+      vinyl: ['14', 'The Vinyl Room', 'గ్రామఫోన్ గది', 'Drop the needle and let the lyrics surface, line by line.'],
+      library: ['15', 'The Library of Souls', 'ఆత్మల గ్రంథాలయం', 'Every essay is a book on a shelf — cinema, music, cricket, anime.'],
+      dream: ['16', 'The Dream Board', 'కలల పలక', 'A cork board of polaroids, quotes and lyrics, tied with red thread.'],
+      ink: ['17', 'The Ink Workshop', 'సిరా వర్క్‌షాప్', 'An artist\u2019s desk with real ink — doodle, stamp, scribble.']
+    };
+    const wingsDef = [
+      ["WRITER'S WING", 'రచయిత విభాగం', ['type', 'journal', 'cafe', 'capsule']],
+      ['MAIL WING', 'ఉత్తరాల విభాగం', ['letters', 'post']],
+      ['MUSIC WING', 'సంగీత విభాగం', ['audio', 'vinyl']],
+      ['CINEMA WING', 'సినిమా విభాగం', ['film']],
+      ['MEMORY WING', 'జ్ఞాపకాల విభాగం', ['booth', 'scrap', 'drawer', 'dream']],
+      ['CREATIVE STUDIO', 'సృజన శాల', ['scribble', 'ink']],
+      ['CULTURE WING', 'సంస్కృతి విభాగం', ['library', 'atlas']]
+    ];
+    const wings = wingsDef.map(([name, telugu, ids]) => ({
+      name, telugu,
+      rooms: ids.map(id => ({ num: 'ROOM ' + defs[id][0], title: defs[id][1], telugu: defs[id][2], desc: defs[id][3], cta: 'open →', go: this.go(id), style: cardBase }))
+    }));
+    const currentLine = this.lines[this.state.lineIdx % this.lines.length];
+    const inkOn = this.state.ink;
+    const lyricLines = this.lyrics.map((t, i) => ({
+      t,
+      style: { fontFamily: "'Cormorant Garamond',serif", fontStyle: 'italic', fontSize: '17px', lineHeight: '1.8', opacity: inkOn ? undefined : .25, animation: inkOn ? 'inkline 1s ease-out both' : 'none', animationDelay: (i * 1.1) + 's' }
+    }));
+    return {
+      isHome: page === 'home', isType: page === 'type', isBooth: page === 'booth', isJournal: page === 'journal', isAudio: page === 'audio',
+      isLetters: page === 'letters', isScrap: page === 'scrap', isScribble: page === 'scribble',
+      sideEnv: (this.state.w || 1200) < 760 ? 'none' : 'block',
+      ...this.roomVals(), ...this.typeVals(),
+      grainDisplay: (this.props.grain ?? true) ? 'block' : 'none',
+      accent, navBtn, nightBtn, acctBtn, wings,
+      ...this.houseVals(accent),
+      goHome: this.go('home'), goType: this.go('type'), goAudio: this.go('audio'),
+      doneLines: this.state.doneLines, typed: this.state.typed,
+      currentBy: currentLine.by.replace('— ', ''),
+      vinylState: this.state.vinyl ? 'running' : 'paused', vinylLabel: this.state.vinyl ? 'PAUSE' : 'PLAY',
+      cassetteState: this.state.cassette ? 'running' : 'paused', cassetteLabel: this.state.cassette ? 'PAUSE' : 'PLAY',
+      inkState: inkOn ? 'running' : 'paused', inkLabel: inkOn ? 'RESET' : 'SING',
+      toggleVinyl: () => this.setState(s => ({ vinyl: !s.vinyl })),
+      toggleCassette: () => this.setState(s => ({ cassette: !s.cassette })),
+      toggleInk: () => this.setState(s => ({ ink: !s.ink })),
+      lyricLines
+    };
+  }
+}
+</script>
+</body>
+</html>
